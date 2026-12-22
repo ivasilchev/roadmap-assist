@@ -4,12 +4,12 @@ import argparse
 import json
 import sys
 
-from . import FORMAT
+from . import FORMAT, __version__
 from .check import format_problem, problems
 from .document import load
 from .export import document_json, next_item, parse_where, record_json, select, status_of
-from .mainref import main_ids
-from .views import file_ids, formatted_text, next_free, write_atomic
+from .mainref import next_id
+from .views import formatted_text, write_atomic
 
 OK, PROBLEM, CANNOT = 0, 1, 2
 
@@ -26,7 +26,7 @@ commands:
   fmt              rebuild the views (--check: only report the views that differ)
 
 exit codes: 0 no problem, 1 a problem or no result, 2 the file cannot be read.
-The format is described in FORMAT.md, next to this tool.
+The format is described in FORMAT.md, in the roadmap-assist repository.
 """
 
 
@@ -36,6 +36,7 @@ def _parser():
         description=HELP,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
+    p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     p.add_argument("--file", default="ROADMAP.md", help="the roadmap file (default: ROADMAP.md)")
     p.add_argument("--changes-dir", help="a folder of change names; turns on the check of `change` values")
     p.add_argument("--main-ref", default="origin/main", help="the ref of main for next-id (default: origin/main)")
@@ -132,29 +133,17 @@ def main(argv=None):
         return OK
 
     if cmd == "next-id":
-        prefixes = doc.profile.prefixes
-        prefix = args.prefix or (prefixes[0] if prefixes else None)
-        if prefix not in prefixes:
-            print(f"`{prefix}` is not a prefix in the profile: " + ", ".join(prefixes), file=sys.stderr)
+        try:
+            found = next_id(doc, args.prefix, args.main_ref)
+        except ValueError as err:
+            print(str(err), file=sys.stderr)
             return PROBLEM
-        ids = file_ids(doc)
-        counted = ["this file", "the held-ids table"]
-        found, note = main_ids(args.file, prefixes, args.main_ref)
-        if found is not None:
-            ids |= found
-            counted.append(args.main_ref)
-        result = next_free(prefix, ids)
         if args.json:
-            _print_json({
-                "prefix": prefix,
-                "next": result,
-                "counted": counted,
-                "notes": [note] if note else [],
-            })
+            _print_json(found._asdict())
         else:
-            print(result)
-            print("counted: " + ", ".join(counted), file=sys.stderr)
-            if note:
+            print(found.next)
+            print("counted: " + ", ".join(found.counted), file=sys.stderr)
+            for note in found.notes:
                 print(f"note: {note}", file=sys.stderr)
         return OK
 

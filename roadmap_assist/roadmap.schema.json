@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "roadmap/1/export",
   "title": "roadmap/1 export",
-  "description": "What `roadmap.py export` prints for a roadmap file in the roadmap/1 format. FORMAT.md describes each part.",
+  "description": "What `roadmap export` prints for a roadmap file in the roadmap/1 format. FORMAT.md describes each part.",
   "type": "object",
   "additionalProperties": false,
   "required": ["format", "file", "document", "profile", "records", "tables"],

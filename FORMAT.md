@@ -7,7 +7,7 @@ roadmap of any project, and each project writes its own rules into its own file.
 
 This document is for people who edit a roadmap and for people who write a tool that
 reads one. The grammar is in `roadmap.ebnf`. The JSON that a reader produces is defined
-by `roadmap.schema.json`. The folder `samples/` holds example files with the output
+by `roadmap_assist/roadmap.schema.json`. The folder `samples/` holds example files with the output
 that a reader must give for each of them.
 
 ## The file
@@ -206,7 +206,7 @@ reports that the id is used twice, and that branch takes a new id.
 
 ## The commands
 
-`roadmap.py` takes the file with `--file`. README.md describes every command and its
+The `roadmap` command takes the file with `--file`. README.md describes every command and its
 options. The check prints each problem on one line as `<file>:<line>: <subject>: <message>`.
 It exits with 0 when it finds no problem, with 1 when it finds one, and with 2 when it
 cannot read the file.
@@ -214,7 +214,7 @@ cannot read the file.
 ## Reading the file with Bash
 
 The line rules make these questions easy with standard tools. The examples use
-`docs/ROADMAP.md`, the roadmap of HandyBits. Change the path for another project.
+`docs/ROADMAP.md`. Change the path for your project.
 
 The status of one record:
 
@@ -244,7 +244,7 @@ A prose field can continue over several lines, so `grep` sees only its first lin
 those fields, use the JSON export and `jq`:
 
 ```bash
-python3 tools/roadmap/roadmap.py --file docs/ROADMAP.md export \
+roadmap --file docs/ROADMAP.md export \
   | jq -r '.records[] | select(.fields.status == "not started") | .id'
 ```
 
@@ -257,7 +257,7 @@ one line that the check prints for it. The tests of the reference tool run the e
 samples with `--changes-dir changes`, from inside `samples/errors/`.
 
 A tool can also use the reference tool and read its JSON. The export follows
-`roadmap.schema.json`, so TypeScript types can come from that schema.
+`roadmap_assist/roadmap.schema.json`, so TypeScript types can come from that schema.
 
 ## Versions
 

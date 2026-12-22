@@ -2,6 +2,7 @@
 
 import os
 import re
+from typing import NamedTuple
 
 from .text import key
 from .values import ID as _ID
@@ -9,8 +10,16 @@ from .values import NAME as _NAME
 from .views import stale_views
 
 
+class Problem(NamedTuple):
+    """One problem in a roadmap file. It unpacks as (line, subject, message)."""
+
+    line: int
+    subject: str
+    message: str
+
+
 def problems(doc, changes_dir=None):
-    """Return a sorted list of (line, subject, message).
+    """Return a sorted list of Problem, each one (line, subject, message).
 
     `changes_dir` turns on the check of `change` values.
     """
@@ -81,7 +90,7 @@ def problems(doc, changes_dir=None):
         out.append((v.line, f"view {v.name}", "the view is out of date; run the `fmt` command"))
 
     out.sort(key=lambda p: (p[0], p[1], p[2]))
-    return out
+    return [Problem(*p) for p in out]
 
 
 def _change_exists(changes_dir, name):

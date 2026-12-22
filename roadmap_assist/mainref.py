@@ -7,6 +7,7 @@ that comes back is data: it is only searched for ids. The tool reads no other br
 import os
 import re
 import subprocess
+from typing import NamedTuple
 
 from .document import FENCE
 
@@ -83,3 +84,34 @@ def main_ids(path, prefixes, main_ref="origin/main"):
     if text is None:
         return None, f"main was not read: `{main_ref}` has no file at `{repo.rel}`"
     return loose_ids(text, prefixes), None
+
+
+class NextId(NamedTuple):
+    """The result of next_id: the id, its prefix, the sources counted, and notes."""
+
+    prefix: str
+    next: str
+    counted: list
+    notes: list
+
+
+def next_id(doc, prefix=None, main_ref="origin/main"):
+    """Return the next free id as a NextId.
+
+    The id is one more than the highest id in the file, in the held-ids table and in
+    the file on `main_ref`. `prefix` defaults to the first prefix of the profile.
+    Raise ValueError when `prefix` is not a prefix of the profile.
+    """
+    from .views import file_ids, next_free
+
+    prefixes = doc.profile.prefixes
+    prefix = prefix or (prefixes[0] if prefixes else None)
+    if prefix not in prefixes:
+        raise ValueError(f"`{prefix}` is not a prefix in the profile: " + ", ".join(prefixes))
+    ids = file_ids(doc)
+    counted = ["this file", "the held-ids table"]
+    found, note = main_ids(doc.path, prefixes, main_ref)
+    if found is not None:
+        ids |= found
+        counted.append(main_ref)
+    return NextId(prefix, next_free(prefix, ids), counted, [note] if note else [])

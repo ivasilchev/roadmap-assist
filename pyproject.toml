@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "roadmap-assist"
+dynamic = ["version"]
+description = "Read, check and format roadmap files in the roadmap/1 format."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Operating System :: OS Independent",
+]
+
+[project.urls]
+Homepage = "https://github.com/ivasilchev/roadmap-assist"
+
+[project.scripts]
+roadmap = "roadmap_assist.cli:main"
+
+[tool.setuptools]
+packages = ["roadmap_assist"]
+
+[tool.setuptools.package-data]
+roadmap_assist = ["roadmap.schema.json"]
+
+[tool.setuptools.dynamic]
+version = { attr = "roadmap_assist.__version__" }

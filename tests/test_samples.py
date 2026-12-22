@@ -7,12 +7,12 @@ import os
 import re
 import unittest
 
-from helpers import ERRORS, SAMPLES, TOOL_DIR, read, run
+from helpers import ERRORS, PACKAGE, SAMPLES, read, run
 from schema_subset import SUPPORTED, keywords, validate
 
 
 def _schema():
-    with open(os.path.join(TOOL_DIR, "roadmap.schema.json"), encoding="utf-8") as fh:
+    with open(os.path.join(PACKAGE, "roadmap.schema.json"), encoding="utf-8") as fh:
         return json.load(fh)
 
 
@@ -85,7 +85,7 @@ def message_patterns():
     A problem is a call `problem(line, subject, message)` or a tuple
     `(line, subject, message)` added to a list. Formatted parts become `.*`.
     """
-    for path in sorted(glob.glob(os.path.join(TOOL_DIR, "roadmaplib", "*.py"))):
+    for path in sorted(glob.glob(os.path.join(PACKAGE, "*.py"))):
         tree = ast.parse(read(path))
         for node in ast.walk(tree):
             msg = None

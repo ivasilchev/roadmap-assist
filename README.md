@@ -1,20 +1,41 @@
-# roadmap
+# roadmap-assist
 
-A tool that reads, checks and formats a roadmap file in the roadmap/1 format.
-FORMAT.md describes the format. The tool uses only the Python standard library, version
-3.10 or later, and imports nothing from the project that uses it.
+A Python package and a command that read, check and format a roadmap file in the
+roadmap/1 format. FORMAT.md describes the format. The package uses only the Python
+standard library, version 3.10 or later, and imports nothing from the project that
+uses it.
+
+## Install it
+
+The package is not on PyPI. Install it from GitHub, and pin a tag:
+
+```bash
+pip install "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.1.0"
+```
+
+To add it as a dependency of another project, put the same line in the
+`dependencies` list of its `pyproject.toml`:
+
+```toml
+dependencies = [
+    "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.1.0",
+]
+```
+
+With uv, `uv add git+https://github.com/ivasilchev/roadmap-assist --tag v0.1.0` does
+the same. The install gives the `roadmap` command and the `roadmap_assist` import
+package.
 
 ## Run it
 
 Give the path of the roadmap with `--file`, before the command:
 
 ```bash
-python3 tools/roadmap/roadmap.py --file docs/ROADMAP.md check
+roadmap --file docs/ROADMAP.md check
 ```
 
-In HandyBits, `./dev roadmap` at the repository root runs the tool with the right
-paths. So `./dev roadmap check` is the same command as the one above, with
-`--changes-dir openspec/changes` added.
+`python -m roadmap_assist` is the same as `roadmap`. In a source checkout without an
+install, `python3 roadmap.py` runs the same tool.
 
 ## Commands
 
@@ -24,7 +45,7 @@ paths. So `./dev roadmap check` is the same command as the one above, with
 | `list` | Prints records, one per line: id, status and title, separated by tabs. |
 | `next` | Prints the first item to take. |
 | `next-id [prefix]` | Prints the next free id, and names what it counted. |
-| `export` | Prints the whole file as JSON, as `roadmap.schema.json` defines. |
+| `export` | Prints the whole file as JSON, as `roadmap_assist/roadmap.schema.json` defines. |
 | `check` | Prints each problem, with its file and line. |
 | `fmt` | Rebuilds the views. With `--check`, writes nothing and names each view that differs. |
 
@@ -56,18 +77,19 @@ when the file cannot be read.
 
 ## Examples
 
-These examples run on the HandyBits roadmap.
+These examples use a file `ROADMAP.md` in the current folder, which is the default of
+`--file`.
 
 ```bash
-./dev roadmap show R-135                      # one record, as written
-./dev roadmap show R-135 --json | jq .fields  # its fields as JSON
-./dev roadmap list --status "not started"     # id, status and title, tab-separated
-./dev roadmap list --type gate --json         # every gate as JSON
-./dev roadmap next                            # the first item to take
-./dev roadmap next-id                         # the next free R- id, main counted
-./dev roadmap next-id RD-                     # the next free decision id
-./dev roadmap check                           # every problem, and exit code 1 if any
-./dev roadmap fmt                             # rebuild the views after an edit
+roadmap show R-135                      # one record, as written
+roadmap show R-135 --json | jq .fields  # its fields as JSON
+roadmap list --status "not started"     # id, status and title, tab-separated
+roadmap list --type gate --json         # every gate as JSON
+roadmap next                            # the first item to take
+roadmap next-id                         # the next free R- id, main counted
+roadmap next-id RD-                     # the next free decision id
+roadmap check                           # every problem, and exit code 1 if any
+roadmap fmt                             # rebuild the views after an edit
 ```
 
 ## How to edit a roadmap
@@ -79,21 +101,62 @@ These examples run on the HandyBits roadmap.
 
 ## Use it in another project
 
-1. Copy this folder into the other project. It needs no other file.
+1. Install the package, as "Install it" tells.
 2. Write a roadmap with a profile. `samples/basic.md` is a short, complete example,
    and FORMAT.md describes each profile table.
-3. Run `python3 roadmap.py --file <your file> fmt`, then `check`.
+3. Run `roadmap --file <your file> fmt`, then `roadmap --file <your file> check`.
 4. Run the check in CI. It exits with 1 when it finds a problem.
 
 To change the rules of your roadmap, change its profile tables. The tool takes every
 rule from them.
 
+## Use it from Python
+
+The names in `roadmap_assist.__all__` are the public API. The other modules are
+internal, and they can change in any version.
+
+```python
+import roadmap_assist as ra
+
+doc = ra.load("ROADMAP.md")                # or ra.parse_text(text, path)
+
+for p in ra.check(doc, changes_dir=None):  # a list of Problem
+    print(ra.format_problem(doc.path, p))  # p.line, p.subject, p.message
+
+data = ra.to_json(doc)                     # the export, as a dict
+schema = ra.schema()                       # the JSON Schema of that export
+
+todo = ra.select(doc, status="not started", where=[("Kind", "ops")])
+first = ra.next_item(doc)                  # a Record, or None
+nid = ra.next_id(doc, "R-")                # nid.next, nid.counted, nid.notes
+
+text, changed = ra.format_text(doc)        # the file with the views rebuilt
+if changed:
+    ra.write_atomic(doc.path, text)
+```
+
+`load` raises `OSError` or `UnicodeDecodeError` when it cannot read the file. `select`
+raises `UnknownField` for a field that is not in the profile. `next_id` raises
+`ValueError` for a prefix that is not in the profile. `ra.__version__` is the version
+of the package.
+
 ## Tests
 
+Run the tests from the repository root:
+
 ```bash
-cd tools/roadmap && python3 -m unittest discover -s tests -t tests
+python3 -m unittest discover -s tests -t tests
 ```
 
 The tests use the samples in `samples/`, and they build temporary git repositories to
-test how `next-id` reads main. They need git. One test copies the folder into an empty directory and
-runs the tests there, to make sure that the folder works on its own.
+test how `next-id` reads main. They need git. If you set `ROADMAP_TEST_INSTALL=1`, one
+more test installs the package into a new venv and runs it there. That test downloads
+setuptools, so it needs the network. CI runs every test on Python 3.10 to 3.14.
+
+## Release a version
+
+1. Change `__version__` in `roadmap_assist/__init__.py`.
+2. Commit the change, and tag it, for example `git tag v0.2.0`.
+3. Push the commit and the tag: `git push origin main --tags`.
+
+Other projects then change the tag in their dependency line.
