@@ -7,10 +7,12 @@ uses it.
 
 ## Install it
 
-The package is not on PyPI. Install it from GitHub, and pin a tag:
+The package is not on PyPI, and its GitHub repository is private. INSTALL.md tells you
+how to give git access on a developer computer, in CI and in a Docker build. With that
+access, install it from GitHub, and pin a tag:
 
 ```bash
-pip install "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.1.0"
+pip install "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.1.1"
 ```
 
 To add it as a dependency of another project, put the same line in the
@@ -18,11 +20,11 @@ To add it as a dependency of another project, put the same line in the
 
 ```toml
 dependencies = [
-    "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.1.0",
+    "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.1.1",
 ]
 ```
 
-With uv, `uv add git+https://github.com/ivasilchev/roadmap-assist --tag v0.1.0` does
+With uv, `uv add git+https://github.com/ivasilchev/roadmap-assist --tag v0.1.1` does
 the same. The install gives the `roadmap` command and the `roadmap_assist` import
 package.
 
@@ -52,8 +54,8 @@ install, `python3 roadmap.py` runs the same tool.
 `list` takes the filters `--type`, `--section` and `--status`, and `--where` with a
 field and a value, for example `--where "Kind = ops"`. You can give `--where` more than
 once, and a record must then match each one. For a list field, such as Gate or
-Surfaces, the value must be in the list. The field must be a field of the profile;
-otherwise `list` names the fields that exist and exits with 1. `--kind` and `--gate` are
+Surfaces, the value must be in the list. The field must be a field of the profile.
+If it is not, `list` names the fields that exist and exits with 1. `--kind` and `--gate` are
 short forms of `--where "Kind = ..."` and `--where "Gate = ..."`. `list` also takes
 `--json`. `next` takes the first record, in file order, in each section whose order
 means priority. It skips a record whose status is done or one of the skip values of the
@@ -105,7 +107,7 @@ roadmap fmt                             # rebuild the views after an edit
 2. Write a roadmap with a profile. `samples/basic.md` is a short, complete example,
    and FORMAT.md describes each profile table.
 3. Run `roadmap --file <your file> fmt`, then `roadmap --file <your file> check`.
-4. Run the check in CI. It exits with 1 when it finds a problem.
+4. Run the check in CI. When it finds a problem, it exits with 1.
 
 To change the rules of your roadmap, change its profile tables. The tool takes every
 rule from them.
@@ -135,7 +137,7 @@ if changed:
     ra.write_atomic(doc.path, text)
 ```
 
-`load` raises `OSError` or `UnicodeDecodeError` when it cannot read the file. `select`
+When `load` cannot read the file, it raises `OSError` or `UnicodeDecodeError`. `select`
 raises `UnknownField` for a field that is not in the profile. `next_id` raises
 `ValueError` for a prefix that is not in the profile. `ra.__version__` is the version
 of the package.
