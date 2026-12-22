@@ -1,0 +1,63 @@
+/* roadmap/1: the grammar of a roadmap file.
+ *
+ * Notation: W3C EBNF (https://www.w3.org/TR/xml/#sec-notation).
+ *   'x'  a literal          [^x]  any character but x      A?  optional
+ *   A*   zero or more       A+    one or more              A | B  either
+ *
+ * The grammar reads one line at a time. FORMAT.md, "Rules that the grammar does not
+ * state", gives the rules that depend on the profile: for example, which headings
+ * are records.
+ */
+
+roadmap          ::= line*
+line             ::= ( fence | profile | view | section | subsection | record
+                     | compact | group | table-row | prose | BLANK )
+
+/* Headings */
+section          ::= '## ' ( number '. ' )? text EOL
+subsection       ::= '### ' ( section-number ' ' )? text EOL
+number           ::= DIGIT+
+section-number   ::= DIGIT+ ( '.' DIGIT+ )+
+
+/* A full record: heading, blank line, fields, blank line, end line */
+record           ::= record-head BLANK field+ BLANK end-line
+record-head      ::= '### ' id ' ' DASH ' ' title EOL
+field            ::= '- **' field-name '**: ' value? EOL continuation*
+field-name       ::= [^*]+
+value            ::= text
+continuation     ::= '  ' text EOL
+end-line         ::= '---' EOL
+
+/* A compact record: one bullet, with an optional status and note */
+compact          ::= '- **' id '** ' title compact-status? EOL continuation*
+compact-status   ::= ' ' DASH ' `' status '`' ( ':' ( ' ' text )? )?
+status           ::= [^`]+
+group            ::= '**' [^*]+ '**' ( ' ' DASH ' ' text )? EOL
+
+/* Marked regions */
+profile          ::= profile-open table-row+ profile-close
+profile-open     ::= '<!-- profile: ' name ( ' ' name )? ' -->' EOL
+profile-close    ::= '<!-- /profile -->' EOL
+view             ::= view-open line-text* view-close
+view-open        ::= '<!-- view: ' name ' -->' EOL
+view-close       ::= '<!-- /view -->' EOL
+fence            ::= fence-mark text? EOL line-text* fence-mark EOL
+fence-mark       ::= '```' | '~~~'
+
+/* Tables: a header row, a separator row, then data rows */
+table-row        ::= '|' cell ( '|' cell )* '|' EOL
+cell             ::= ( [^|\] | '\|' | '\' )*
+
+/* Everything else */
+prose            ::= text EOL
+line-text        ::= text? EOL
+
+/* Tokens */
+id               ::= [A-Z] [A-Z0-9]* '-'? DIGIT+
+name             ::= [A-Za-z0-9-]+
+title            ::= text
+text             ::= [^#xA]+
+DASH             ::= #x2014
+DIGIT            ::= [0-9]
+BLANK            ::= EOL
+EOL              ::= #xA

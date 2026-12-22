@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roadmap/1/export",
+  "title": "roadmap/1 export",
+  "description": "What `roadmap.py export` prints for a roadmap file in the roadmap/1 format. FORMAT.md describes each part.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "file", "document", "profile", "records", "tables"],
+  "properties": {
+    "format": {"type": "string", "enum": ["roadmap/1"]},
+    "file": {"type": "string"},
+    "document": {
+      "description": "The rows of the profile table `document`, by key.",
+      "type": "object",
+      "additionalProperties": {"type": "string"}
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document", "record_types", "fields", "vocabularies", "sections", "views", "declared_tables", "held_ids"],
+      "properties": {
+        "document": {"type": "object", "additionalProperties": {"type": "string"}},
+        "record_types": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["prefixes", "pattern", "record", "form", "sections"],
+            "properties": {
+              "prefixes": {"type": "array", "items": {"type": "string"}},
+              "pattern": {"type": "string"},
+              "record": {"type": "string"},
+              "form": {"type": "string", "enum": ["full", "compact"]},
+              "sections": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["record", "field", "line", "type", "required", "values"],
+            "properties": {
+              "record": {"type": "string"},
+              "field": {"type": "string"},
+              "line": {"type": "string", "enum": ["short", "prose"]},
+              "type": {"type": "string", "enum": ["enum", "enum-list", "id-list", "date", "name", "change", "text"]},
+              "required": {"type": "string", "pattern": "^(yes|no|if .+ = .+)$"},
+              "values": {"type": ["string", "null"]}
+            }
+          }
+        },
+        "vocabularies": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "meaning"],
+              "properties": {
+                "value": {"type": "string"},
+                "meaning": {"type": "string"}
+              }
+            }
+          }
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["section", "default_status", "order"],
+            "properties": {
+              "section": {"type": "string"},
+              "default_status": {"type": ["string", "null"]},
+              "order": {"type": "string", "enum": ["priority", "none"]}
+            }
+          }
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["view", "kind", "records", "section", "columns", "filter"],
+            "properties": {
+              "view": {"type": "string"},
+              "kind": {"type": "string", "enum": ["table"]},
+              "records": {"type": "array", "items": {"type": "string"}},
+              "section": {"type": ["string", "null"]},
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["header", "source"],
+                  "properties": {
+                    "header": {"type": "string"},
+                    "source": {"type": "string"}
+                  }
+                }
+              },
+              "filter": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["field", "value"],
+                  "properties": {
+                    "field": {"type": "string"},
+                    "value": {"type": "string"}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "declared_tables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["table", "section", "columns"],
+            "properties": {
+              "table": {"type": "string"},
+              "section": {"type": "string"},
+              "columns": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        },
+        "held_ids": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "held_for"],
+            "properties": {
+              "id": {"type": "string"},
+              "held_for": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "form", "id", "title", "section", "subsection", "group", "position", "line", "fields"],
+        "properties": {
+          "type": {"type": "string"},
+          "form": {"type": "string", "enum": ["full", "compact"]},
+          "id": {"type": "string"},
+          "title": {"type": "string"},
+          "section": {"type": ["string", "null"]},
+          "subsection": {"type": ["string", "null"]},
+          "group": {"type": ["string", "null"]},
+          "position": {"type": "integer"},
+          "line": {"type": "integer"},
+          "fields": {
+            "description": "Field values by key: the field name in lower case, with _ for spaces. A list type gives an array, an empty value gives null.",
+            "type": "object",
+            "additionalProperties": {
+              "type": ["string", "array", "null"],
+              "items": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "tables": {
+      "description": "The rows of each declared table, by column key.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {"type": "object", "additionalProperties": {"type": "string"}}
+      }
+    }
+  }
+}

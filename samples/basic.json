@@ -1,0 +1,568 @@
+{
+  "format": "roadmap/1",
+  "file": "basic.md",
+  "document": {
+    "format": "roadmap/1",
+    "status_field": "Status",
+    "done_value": "done",
+    "skip_values": "`blocked`, `dropped`",
+    "dependency_field": "Depends on"
+  },
+  "profile": {
+    "document": {
+      "Format": "roadmap/1",
+      "Status field": "Status",
+      "Done value": "done",
+      "Skip values": "`blocked`, `dropped`",
+      "Dependency field": "Depends on"
+    },
+    "record_types": [
+      {
+        "prefixes": [
+          "R-"
+        ],
+        "pattern": "R-\\d{3}",
+        "record": "item",
+        "form": "full",
+        "sections": [
+          "2",
+          "3"
+        ]
+      },
+      {
+        "prefixes": [
+          "R-"
+        ],
+        "pattern": "R-\\d{3}",
+        "record": "later-item",
+        "form": "compact",
+        "sections": [
+          "4"
+        ]
+      },
+      {
+        "prefixes": [
+          "G"
+        ],
+        "pattern": "G\\d+",
+        "record": "gate",
+        "form": "full",
+        "sections": [
+          "5.1"
+        ]
+      },
+      {
+        "prefixes": [
+          "D-"
+        ],
+        "pattern": "D-\\d{3}",
+        "record": "decision",
+        "form": "full",
+        "sections": [
+          "6"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "record": "item",
+        "field": "Kind",
+        "line": "short",
+        "type": "enum",
+        "required": "yes",
+        "values": "kinds"
+      },
+      {
+        "record": "item",
+        "field": "Status",
+        "line": "short",
+        "type": "enum",
+        "required": "yes",
+        "values": "statuses"
+      },
+      {
+        "record": "item",
+        "field": "Gate",
+        "line": "short",
+        "type": "id-list",
+        "required": "yes",
+        "values": null
+      },
+      {
+        "record": "item",
+        "field": "Surfaces",
+        "line": "short",
+        "type": "enum-list",
+        "required": "yes",
+        "values": "surfaces"
+      },
+      {
+        "record": "item",
+        "field": "Depends on",
+        "line": "short",
+        "type": "id-list",
+        "required": "yes",
+        "values": null
+      },
+      {
+        "record": "item",
+        "field": "Change",
+        "line": "short",
+        "type": "change",
+        "required": "no",
+        "values": null
+      },
+      {
+        "record": "item",
+        "field": "Suggested change",
+        "line": "short",
+        "type": "name",
+        "required": "no",
+        "values": null
+      },
+      {
+        "record": "item",
+        "field": "Outcome",
+        "line": "prose",
+        "type": "text",
+        "required": "yes",
+        "values": null
+      },
+      {
+        "record": "item",
+        "field": "Evidence",
+        "line": "prose",
+        "type": "text",
+        "required": "if Status = done",
+        "values": null
+      },
+      {
+        "record": "item",
+        "field": "Detail",
+        "line": "prose",
+        "type": "text",
+        "required": "no",
+        "values": null
+      },
+      {
+        "record": "later-item",
+        "field": "Status",
+        "line": "short",
+        "type": "enum",
+        "required": "no",
+        "values": "statuses"
+      },
+      {
+        "record": "gate",
+        "field": "Status",
+        "line": "short",
+        "type": "enum",
+        "required": "yes",
+        "values": "statuses"
+      },
+      {
+        "record": "gate",
+        "field": "Items",
+        "line": "short",
+        "type": "id-list",
+        "required": "yes",
+        "values": null
+      },
+      {
+        "record": "gate",
+        "field": "Evidence",
+        "line": "prose",
+        "type": "text",
+        "required": "yes",
+        "values": null
+      },
+      {
+        "record": "decision",
+        "field": "Status",
+        "line": "short",
+        "type": "enum",
+        "required": "yes",
+        "values": "decision-statuses"
+      },
+      {
+        "record": "decision",
+        "field": "Date",
+        "line": "short",
+        "type": "date",
+        "required": "no",
+        "values": null
+      },
+      {
+        "record": "decision",
+        "field": "By",
+        "line": "short",
+        "type": "text",
+        "required": "no",
+        "values": null
+      }
+    ],
+    "vocabularies": {
+      "statuses": [
+        {
+          "value": "done",
+          "meaning": "True today. Carries evidence."
+        },
+        {
+          "value": "partial",
+          "meaning": "Some of it exists."
+        },
+        {
+          "value": "in progress",
+          "meaning": "A change is open for it."
+        },
+        {
+          "value": "not started",
+          "meaning": "Nothing exists."
+        },
+        {
+          "value": "blocked",
+          "meaning": "Cannot start."
+        },
+        {
+          "value": "dropped",
+          "meaning": "Decided against."
+        }
+      ],
+      "kinds": [
+        {
+          "value": "feature",
+          "meaning": "Something a person can do."
+        },
+        {
+          "value": "ops",
+          "meaning": "Keeps the service running."
+        }
+      ],
+      "surfaces": [
+        {
+          "value": "API",
+          "meaning": "The server."
+        },
+        {
+          "value": "web",
+          "meaning": "The web app."
+        }
+      ],
+      "decision-statuses": [
+        {
+          "value": "open",
+          "meaning": "Not decided."
+        },
+        {
+          "value": "taken",
+          "meaning": "Decided."
+        }
+      ]
+    },
+    "sections": [
+      {
+        "section": "2",
+        "default_status": null,
+        "order": "priority"
+      },
+      {
+        "section": "3",
+        "default_status": null,
+        "order": "priority"
+      },
+      {
+        "section": "4",
+        "default_status": "not started",
+        "order": "none"
+      }
+    ],
+    "views": [
+      {
+        "view": "now",
+        "kind": "table",
+        "records": [
+          "item"
+        ],
+        "section": "2",
+        "columns": [
+          {
+            "header": "Id",
+            "source": "Id"
+          },
+          {
+            "header": "Item",
+            "source": "Title"
+          },
+          {
+            "header": "Kind",
+            "source": "Kind"
+          },
+          {
+            "header": "Status",
+            "source": "Status"
+          }
+        ],
+        "filter": []
+      },
+      {
+        "view": "next",
+        "kind": "table",
+        "records": [
+          "item"
+        ],
+        "section": "3",
+        "columns": [
+          {
+            "header": "Id",
+            "source": "Id"
+          },
+          {
+            "header": "Item",
+            "source": "Title"
+          },
+          {
+            "header": "Kind",
+            "source": "Kind"
+          },
+          {
+            "header": "Status",
+            "source": "Status"
+          }
+        ],
+        "filter": []
+      },
+      {
+        "view": "gates",
+        "kind": "table",
+        "records": [
+          "gate"
+        ],
+        "section": "5.1",
+        "columns": [
+          {
+            "header": "Id",
+            "source": "Id"
+          },
+          {
+            "header": "Gate",
+            "source": "Title"
+          },
+          {
+            "header": "Status",
+            "source": "Status"
+          },
+          {
+            "header": "Items",
+            "source": "Items"
+          }
+        ],
+        "filter": []
+      },
+      {
+        "view": "decisions-open",
+        "kind": "table",
+        "records": [
+          "decision"
+        ],
+        "section": "6",
+        "columns": [
+          {
+            "header": "Id",
+            "source": "Id"
+          },
+          {
+            "header": "Decision",
+            "source": "Title"
+          }
+        ],
+        "filter": [
+          {
+            "field": "Status",
+            "value": "open"
+          }
+        ]
+      }
+    ],
+    "declared_tables": [
+      {
+        "table": "risks",
+        "section": "7",
+        "columns": [
+          "Risk",
+          "Effect"
+        ]
+      }
+    ],
+    "held_ids": [
+      {
+        "id": "R-005",
+        "held_for": "an item that a person is still writing"
+      }
+    ]
+  },
+  "records": [
+    {
+      "type": "item",
+      "form": "full",
+      "id": "R-001",
+      "title": "Sign in with a passkey",
+      "section": "2",
+      "subsection": null,
+      "group": null,
+      "position": 1,
+      "line": 126,
+      "fields": {
+        "kind": "feature",
+        "status": "done",
+        "gate": [
+          "G1"
+        ],
+        "surfaces": [
+          "API",
+          "web"
+        ],
+        "depends_on": [],
+        "change": "add-passkeys",
+        "outcome": "A person signs in without a password.",
+        "evidence": "Released in `v1.2`.",
+        "detail": "The first sign-in still asks for an email address, because the account needs a contact. Passkeys sync through the platform."
+      }
+    },
+    {
+      "type": "item",
+      "form": "full",
+      "id": "R-002",
+      "title": "Export a library",
+      "section": "3",
+      "subsection": null,
+      "group": null,
+      "position": 1,
+      "line": 152,
+      "fields": {
+        "kind": "feature",
+        "status": "not started",
+        "gate": [],
+        "surfaces": [
+          "web"
+        ],
+        "depends_on": [
+          "R-001"
+        ],
+        "suggested_change": "add-export",
+        "outcome": "A person downloads everything they saved, as one file."
+      }
+    },
+    {
+      "type": "item",
+      "form": "full",
+      "id": "R-003",
+      "title": "Nightly backups",
+      "section": "3",
+      "subsection": null,
+      "group": null,
+      "position": 2,
+      "line": 164,
+      "fields": {
+        "kind": "ops",
+        "status": "blocked",
+        "gate": [
+          "G1"
+        ],
+        "surfaces": [
+          "API"
+        ],
+        "depends_on": [
+          "R-002"
+        ],
+        "outcome": "A copy of the database exists for each of the last seven nights.",
+        "detail": "Blocked on a storage budget."
+      }
+    },
+    {
+      "type": "later-item",
+      "form": "compact",
+      "id": "R-004",
+      "title": "Capture from the clipboard on a phone, when the phone allows it.",
+      "section": "4",
+      "subsection": null,
+      "group": "Capture",
+      "position": 1,
+      "line": 182,
+      "fields": {
+        "status": "not started"
+      }
+    },
+    {
+      "type": "later-item",
+      "form": "compact",
+      "id": "R-006",
+      "title": "Offline capture queue",
+      "section": "4",
+      "subsection": null,
+      "group": "Capture",
+      "position": 2,
+      "line": 183,
+      "fields": {
+        "status": "partial",
+        "note": "the queue exists, and nothing drains it yet."
+      }
+    },
+    {
+      "type": "gate",
+      "form": "full",
+      "id": "G1",
+      "title": "People can sign in safely",
+      "section": "5.1",
+      "subsection": null,
+      "group": null,
+      "position": 1,
+      "line": 196,
+      "fields": {
+        "status": "partial",
+        "items": [
+          "R-001",
+          "R-003"
+        ],
+        "evidence": "Passkeys work. Backups do not exist yet."
+      }
+    },
+    {
+      "type": "decision",
+      "form": "full",
+      "id": "D-001",
+      "title": "The beta is invitation-only",
+      "section": "6",
+      "subsection": null,
+      "group": null,
+      "position": 1,
+      "line": 212,
+      "fields": {
+        "status": "taken",
+        "date": "2026-01-15",
+        "by": "owner"
+      }
+    },
+    {
+      "type": "decision",
+      "form": "full",
+      "id": "D-002",
+      "title": "Which storage provider holds the backups",
+      "section": "6",
+      "subsection": null,
+      "group": null,
+      "position": 2,
+      "line": 220,
+      "fields": {
+        "status": "open"
+      }
+    }
+  ],
+  "tables": {
+    "risks": [
+      {
+        "risk": "The only maintainer is away",
+        "effect": "Releases stop"
+      }
+    ]
+  }
+}
