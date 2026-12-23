@@ -10,7 +10,7 @@ The names in __all__ are the public API. The other modules are internal.
 import json
 from importlib import resources
 
-__version__ = "0.1.2"
+__version__ = "0.2.0"
 FORMAT = "roadmap/1"
 
 from .check import Problem, format_problem  # noqa: E402
