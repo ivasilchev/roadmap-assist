@@ -4,6 +4,7 @@ import os
 import re
 from typing import NamedTuple
 
+from .links import link_of, linked
 from .text import key
 from .values import NAME as _NAME
 from .views import stale_views
@@ -41,6 +42,16 @@ def problems(doc, changes_dir=None):
             out.append((line, rid, f"`{rid}` is in the held-ids table, and a record now uses it; remove the row"))
     known.update(held)
 
+    # Linked files can be read, and have the prefixes that the links table lists.
+    own = set(prof.prefixes)
+    for lk in linked(doc):
+        if lk.error:
+            out.append((lk.line, "profile links", f"the linked file `{lk.file}` cannot be read: {lk.error}"))
+            continue
+        for prefix in lk.prefixes:
+            if prefix not in own and prefix not in lk.doc.profile.prefixes:
+                out.append((lk.line, "profile links", f"the linked file `{lk.file}` has no prefix `{prefix}`"))
+
     # Ids in id-list fields name something.
     for r in doc.records:
         if r.form != "full" or r.type is None:
@@ -53,8 +64,13 @@ def problems(doc, changes_dir=None):
             if rule.type == "id-list" and isinstance(value, list):
                 for rid in value:
                     # A value that is not an id has its problem from values.py.
-                    if prof.is_id(rid) and rid not in known:
-                        out.append((f.line, r.id, f"`{rid}` in `{f.name}` is not a record or a held id"))
+                    if prof.is_id(rid):
+                        if rid not in known:
+                            out.append((f.line, r.id, f"`{rid}` in `{f.name}` is not a record or a held id"))
+                        continue
+                    lk = link_of(doc, rid)
+                    if lk is not None and lk.doc is not None and lk.record(rid) is None:
+                        out.append((f.line, r.id, f"`{rid}` in `{f.name}` is not a record in the linked file `{lk.file}`"))
             if rule.type == "change" and changes_dir and isinstance(value, str) and _NAME.fullmatch(value):
                 if not _change_exists(changes_dir, value):
                     out.append((f.line, r.id, f"the change `{value}` is not open or archived in `{changes_dir}`"))

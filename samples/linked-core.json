@@ -1,0 +1,110 @@
+{
+  "format": "roadmap/1",
+  "file": "linked-core.md",
+  "document": {
+    "format": "roadmap/1"
+  },
+  "profile": {
+    "document": {
+      "Format": "roadmap/1"
+    },
+    "record_types": [
+      {
+        "prefixes": [
+          "CORE-"
+        ],
+        "pattern": "CORE-\\d{2}",
+        "record": "item",
+        "form": "full",
+        "sections": [
+          "2"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "record": "item",
+        "field": "Status",
+        "line": "short",
+        "type": "enum",
+        "required": "yes",
+        "values": "statuses"
+      },
+      {
+        "record": "item",
+        "field": "Depends on",
+        "line": "short",
+        "type": "id-list",
+        "required": "yes",
+        "values": null
+      }
+    ],
+    "vocabularies": {
+      "statuses": [
+        {
+          "value": "done",
+          "meaning": "True today."
+        },
+        {
+          "value": "not started",
+          "meaning": "Nothing exists."
+        }
+      ]
+    },
+    "sections": [
+      {
+        "section": "2",
+        "default_status": null,
+        "order": "priority"
+      }
+    ],
+    "views": [],
+    "declared_tables": [],
+    "held_ids": [],
+    "links": [
+      {
+        "file": "linked-platform.md",
+        "prefixes": [
+          "PLAT-"
+        ]
+      }
+    ]
+  },
+  "records": [
+    {
+      "type": "item",
+      "form": "full",
+      "id": "CORE-01",
+      "title": "Store sessions",
+      "section": "2",
+      "subsection": null,
+      "group": null,
+      "position": 1,
+      "line": 46,
+      "fields": {
+        "status": "done",
+        "depends_on": [
+          "PLAT-13"
+        ]
+      }
+    },
+    {
+      "type": "item",
+      "form": "full",
+      "id": "CORE-02",
+      "title": "Plug-in ports",
+      "section": "2",
+      "subsection": null,
+      "group": null,
+      "position": 2,
+      "line": 53,
+      "fields": {
+        "status": "not started",
+        "depends_on": [
+          "PLAT-17"
+        ]
+      }
+    }
+  ],
+  "tables": {}
+}

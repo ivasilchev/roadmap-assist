@@ -6,7 +6,7 @@ import shutil
 import tempfile
 import unittest
 
-from helpers import SAMPLES, read, run, write
+from helpers import SAMPLES, TESTS, read, run, write
 
 BASIC = os.path.join(SAMPLES, "basic.md")
 
@@ -251,6 +251,65 @@ class LongPrefix(unittest.TestCase):
         self.assertEqual(out.strip(), "CORE-LEG-08")
         _, out, _ = self.tool("next-id", "CORE-")
         self.assertEqual(out.strip(), "CORE-02")
+
+
+class Links(unittest.TestCase):
+    """Three linked samples: platform, core and frontends."""
+
+    def tool(self, name, *args):
+        return run(["--file", f"linked-{name}.md", *args])
+
+    def test_a_dependency_in_a_linked_file_needs_the_done_value_of_that_file(self):
+        # FE-01 waits for CORE-02, which is not started. FE-02 needs CORE-01 (`done`
+        # in core) and PLAT-13 (`shipped`, the done value of platform).
+        code, out, _ = self.tool("frontends", "next")
+        self.assertEqual((code, out.split("\t")[0]), (0, "FE-02"))
+        # CORE-02 waits for PLAT-17, which is `building`.
+        code, _, err = self.tool("core", "next")
+        self.assertEqual(code, 1)
+        self.assertIn("no item can be taken now", err)
+
+    def test_next_id_counts_only_the_prefixes_of_this_file(self):
+        _, out, _ = self.tool("frontends", "next-id")
+        self.assertEqual(out.strip(), "FE-03")
+        code, _, err = self.tool("frontends", "next-id", "CORE-")
+        self.assertEqual(code, 1)
+        self.assertIn("not a prefix", err)
+
+    def test_the_export_lists_the_links_and_keeps_the_ids_as_written(self):
+        _, out, _ = self.tool("frontends", "export")
+        data = json.loads(out)
+        self.assertEqual(data["profile"]["links"], [
+            {"file": "linked-core.md", "prefixes": ["CORE-"]},
+            {"file": "linked-platform.md", "prefixes": ["PLAT-"]},
+        ])
+        fe02 = [r for r in data["records"] if r["id"] == "FE-02"][0]
+        self.assertEqual(fe02["fields"]["depends_on"], ["CORE-01", "PLAT-13"])
+
+    def test_a_file_without_a_links_table_has_no_links_key(self):
+        _, out, _ = run(["--file", "basic.md", "export"])
+        self.assertNotIn("links", json.loads(out)["profile"])
+
+    def test_a_linked_path_is_relative_to_the_roadmap_file(self):
+        # Run from another folder: the links still resolve next to the file.
+        code, out, _ = run(["--file", os.path.join(SAMPLES, "linked-frontends.md"), "check"], cwd=TESTS)
+        self.assertEqual((code, out), (0, ""))
+
+    def test_a_linked_file_that_cannot_be_read(self):
+        d = tempfile.mkdtemp(prefix="roadmap-test-")
+        try:
+            path = os.path.join(d, "frontends.md")
+            shutil.copy(os.path.join(SAMPLES, "linked-frontends.md"), path)
+            shutil.copy(os.path.join(SAMPLES, "linked-core.md"), os.path.join(d, "linked-core.md"))
+            with open(os.path.join(d, "linked-platform.md"), "wb") as fh:
+                fh.write(b"\xff\xfe not text")
+            code, out, _ = run(["--file", path, "check"], cwd=d)
+            self.assertEqual(code, 1)
+            self.assertIn("the linked file `linked-platform.md` cannot be read: the file is not UTF-8", out)
+            # PLAT-13 cannot be found, so FE-02 is not free; next takes nothing.
+            self.assertEqual(run(["--file", path, "next"], cwd=d)[0], 1)
+        finally:
+            shutil.rmtree(d)
 
 
 class ExitCodes(Temp):

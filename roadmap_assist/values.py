@@ -110,7 +110,7 @@ def parse_value(prof, rule, raw):
     if ft == "id-list":
         items = split_list(t)
         for v in items:
-            if not prof.is_id(v):
+            if not (prof.is_id(v) or prof.link_for(v)):
                 return items, f"`{v}` in `{rule.name}` is not an id"
         return items, None
     if ft == "date":

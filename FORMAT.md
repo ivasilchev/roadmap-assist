@@ -95,6 +95,7 @@ header cells in the words of your project.
 | `views` | View, Kind, Records, Section, Columns, Filter | The views that the `fmt` command builds. |
 | `declared-tables` | Table, Section, Columns | Hand-written tables whose columns the check enforces. |
 | `held-ids` | Id, Held for | Ids that are taken but that no record uses yet. |
+| `links` | File, Prefixes | Other roadmap files whose records an `id-list` field can name. |
 
 The keys of the `document` table:
 
@@ -154,6 +155,40 @@ A declared table is a table that people write by hand, outside any marker. The p
 names its section and its columns. The check makes sure that the first table in that
 section has these columns, and that each row has one cell for each column.
 
+## Linked files
+
+A project can keep more than one roadmap file, for example one for the platform and
+one for each product. A record in one file can depend on a record in another file. The
+profile table `links` names the other files:
+
+```markdown
+<!-- profile: links -->
+| File | Prefixes |
+|---|---|
+| platform/ROADMAP.md | PLAT- |
+| core/ROADMAP.md | CORE-, CORE-LEG- |
+<!-- /profile -->
+```
+
+File is the path of the other roadmap file, relative to the folder of this file.
+Prefixes lists the prefixes of the other file that this file can use, separated by
+commas. A linked prefix must not be a prefix of this file.
+
+These rules apply:
+
+1. An `id-list` value with a linked prefix is an id. The check makes sure that it is
+   a record in the linked file.
+2. The check reports a linked file that does not exist or that cannot be read. It
+   also reports a prefix of the table that is not a prefix of the linked file.
+3. The tool reads each linked file once. It does not read the links of a linked file.
+4. The `next` command treats a dependency in a linked file as done only when its
+   status in that file is the done value of that file.
+5. The `next-id` command counts only the prefixes of this file.
+6. The export lists the rows of the table in `profile.links`. A record keeps its ids
+   as they are written, without the name of the linked file.
+
+A file without a `links` table behaves as before, and its export has no `links` key.
+
 ## Rules that the grammar does not state
 
 1. A level-3 heading is a record only when its first word looks like an id of the
@@ -168,7 +203,8 @@ section has these columns, and that each row has one cell for each column.
 5. Each id occurs once in the file.
 6. A value in an `id-list` field is an id by the rule of item 1: it starts with a
    prefix, digits follow, and the pattern of that prefix matches it. Each id in an
-   `id-list` field is a record in the file or an id in the held-ids table.
+   `id-list` field is a record in the file or an id in the held-ids table. An id with
+   a prefix of the `links` table is a record in the linked file instead.
 
 ## Grammar rules
 
@@ -259,7 +295,8 @@ A reader in another language is correct when it gives the output in `samples/` f
 each sample file. `samples/*.json` is the export of each valid sample.
 `samples/errors/*.md` each have one error, and `samples/errors/*.expected` holds the
 one line that the check prints for it. The tests of the reference tool run the error
-samples with `--changes-dir changes`, from inside `samples/errors/`.
+samples with `--changes-dir changes`, from inside `samples/errors/`. The `link-*`
+samples link the file `samples/errors/links/platform.md`.
 
 A tool can also use the reference tool and read its JSON. The export follows
 `roadmap_assist/roadmap.schema.json`, so TypeScript types can come from that schema.
@@ -267,4 +304,8 @@ A tool can also use the reference tool and read its JSON. The export follows
 ## Versions
 
 This document describes `roadmap/1`. A change that makes an old file invalid, or that
-changes the export, gets a new version, such as `roadmap/2`.
+changes the export of an old file, gets a new version, such as `roadmap/2`.
+
+A new profile table can stay in `roadmap/1` when every old file stays valid and keeps
+its export. The `links` table is such a table. A reader that does not know a table
+reports it as unknown, so update each reader before a file uses a new table.

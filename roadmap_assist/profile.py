@@ -22,6 +22,7 @@ KNOWN_TABLES = {
     "views",
     "declared-tables",
     "held-ids",
+    "links",
 }
 REQUIRED_TABLES = ("document", "record-types", "fields")
 
@@ -77,6 +78,7 @@ class Profile:
         self.views = {}
         self.declared_tables = []
         self.held_ids = []
+        self.links = None  # list of (file, prefixes, line) when the table exists
         self.problems = []  # list of (line, subject, message)
 
     # --- queries -------------------------------------------------------------
@@ -108,6 +110,14 @@ class Profile:
             if rt.matches(token) and any(_fits(p, token) for p in rt.prefixes):
                 return True
         return False
+
+    def link_for(self, token):
+        """Return the row (file, prefixes, line) of the links table whose prefix the
+        token starts with, followed by digits, or None."""
+        for row in self.links or []:
+            if any(_fits(p, token) for p in row[1]):
+                return row
+        return None
 
     def type_for(self, rid, section, form):
         """Return the record type for an id in a section and form, or None."""
@@ -151,7 +161,7 @@ class Profile:
     # --- export --------------------------------------------------------------
 
     def to_json(self):
-        return {
+        out = {
             "document": dict(self.document),
             "record_types": [
                 {
@@ -200,6 +210,11 @@ class Profile:
             ],
             "held_ids": [{"id": rid, "held_for": why} for rid, why, _ in self.held_ids],
         }
+        # Only a file with a links table has the key, so that the export of a file
+        # without one stays as it was.
+        if self.links is not None:
+            out["links"] = [{"file": f, "prefixes": prefixes} for f, prefixes, _ in self.links]
+        return out
 
 
 def _fits(prefix, token):
@@ -326,7 +341,17 @@ def build(blocks):
             for cells, ln in rows:
                 rid, why = _cells(table, cells, "Id", "Held for")
                 p.held_ids.append((rid.strip(), why.strip(), ln))
+        elif name == "links":
+            p.links = p.links or []
+            for cells, ln in rows:
+                fname, prefixes = _cells(table, cells, "File", "Prefixes")
+                p.links.append((unquote(fname), [unquote(x) for x in split_list(prefixes)], ln))
 
+    own = set(p.prefixes)
+    for _, prefixes, ln in p.links or []:
+        for prefix in prefixes:
+            if prefix in own:
+                problem(ln, "profile links", f"`{prefix}` is a prefix of this file; a linked file needs its own prefixes")
     for name in REQUIRED_TABLES:
         if name not in seen:
             problem(1, "profile", f"the profile table `{name}` is missing")

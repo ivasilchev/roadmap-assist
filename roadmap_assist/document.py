@@ -86,6 +86,7 @@ class Document:
         self.sections = []  # (id, title, line)
         self.problems = []  # (line, subject, message)
         self.has_cr = False
+        self.linked = None  # filled by links.linked() on first use
 
     def problem(self, line, subject, message):
         self.problems.append((line, subject, message))

@@ -141,6 +141,19 @@
               "held_for": {"type": "string"}
             }
           }
+        },
+        "links": {
+          "description": "The rows of the profile table `links`. Only a file with that table has this key.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["file", "prefixes"],
+            "properties": {
+              "file": {"type": "string"},
+              "prefixes": {"type": "array", "items": {"type": "string"}}
+            }
+          }
         }
       }
     },

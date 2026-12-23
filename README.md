@@ -69,6 +69,13 @@ short forms of `--where "Kind = ..."` and `--where "Gate = ..."`. `list` also ta
 means priority. It skips a record whose status is done or one of the skip values of the
 profile. It also skips a record with a dependency that is not done.
 
+A roadmap can link other roadmap files with the profile table `links`, as FORMAT.md,
+"Linked files", describes. Then an `id-list` field can name records in those files.
+`check` reads the linked files, and reports a linked file that it cannot read and an id
+that is not a record there. `next` treats a dependency in a linked file as done only
+when its status there is the done value of that file. `next-id` counts only the
+prefixes of the file itself.
+
 `next-id` returns one more than the highest id in the file, in the held-ids table and
 in the file on `origin/main`. It reads no other branch. Run `git fetch` first, so that
 `origin/main` is current. When git or `origin/main` is not there, it counts the file
@@ -144,6 +151,10 @@ text, changed = ra.format_text(doc)        # the file with the views rebuilt
 if changed:
     ra.write_atomic(doc.path, text)
 ```
+
+`check` and `next_item` also read the files of the `links` table, and they do not raise
+when a linked file cannot be read. `check` reports that file as a problem. `next_item`
+treats a dependency in that file as not done.
 
 When `load` cannot read the file, it raises `OSError` or `UnicodeDecodeError`. `select`
 raises `UnknownField` for a field that is not in the profile. `next_id` raises

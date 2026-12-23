@@ -1,0 +1,90 @@
+{
+  "format": "roadmap/1",
+  "file": "linked-platform.md",
+  "document": {
+    "format": "roadmap/1",
+    "done_value": "shipped"
+  },
+  "profile": {
+    "document": {
+      "Format": "roadmap/1",
+      "Done value": "shipped"
+    },
+    "record_types": [
+      {
+        "prefixes": [
+          "PLAT-"
+        ],
+        "pattern": "PLAT-\\d{2}",
+        "record": "item",
+        "form": "full",
+        "sections": [
+          "2"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "record": "item",
+        "field": "Status",
+        "line": "short",
+        "type": "enum",
+        "required": "yes",
+        "values": "statuses"
+      }
+    ],
+    "vocabularies": {
+      "statuses": [
+        {
+          "value": "shipped",
+          "meaning": "In production."
+        },
+        {
+          "value": "building",
+          "meaning": "Work is open."
+        }
+      ]
+    },
+    "sections": [
+      {
+        "section": "2",
+        "default_status": null,
+        "order": "priority"
+      }
+    ],
+    "views": [],
+    "declared_tables": [],
+    "held_ids": []
+  },
+  "records": [
+    {
+      "type": "item",
+      "form": "full",
+      "id": "PLAT-13",
+      "title": "SqlAlchemy repository",
+      "section": "2",
+      "subsection": null,
+      "group": null,
+      "position": 1,
+      "line": 41,
+      "fields": {
+        "status": "shipped"
+      }
+    },
+    {
+      "type": "item",
+      "form": "full",
+      "id": "PLAT-17",
+      "title": "Port contract",
+      "section": "2",
+      "subsection": null,
+      "group": null,
+      "position": 2,
+      "line": 47,
+      "fields": {
+        "status": "building"
+      }
+    }
+  ],
+  "tables": {}
+}

@@ -1,5 +1,6 @@
 """Turn a parsed roadmap into plain data for JSON, and answer the queries."""
 
+from .links import link_of
 from .text import key
 
 
@@ -94,7 +95,9 @@ def next_item(doc):
     """Return the first record to take, or None.
 
     The profile names the sections in which order means priority, the status field,
-    the value that means done, the values to skip, and the dependency field.
+    the value that means done, the values to skip, and the dependency field. A
+    dependency in a linked file is done when its status there is the done value of
+    that file.
     """
     prof = doc.profile
     done = prof.doc("Done value", "done")
@@ -109,6 +112,14 @@ def next_item(doc):
             if status_of(doc, r) in skip:
                 continue
             deps = r.values.get(dep_key) or []
-            if all(d in by_id and status_of(doc, by_id[d]) == done for d in deps):
+            if all(_dep_done(doc, by_id, done, d) for d in deps):
                 return r
     return None
+
+
+def _dep_done(doc, by_id, done, rid):
+    if rid in by_id:
+        return status_of(doc, by_id[rid]) == done
+    lk = link_of(doc, rid)
+    other = lk.record(rid) if lk is not None else None
+    return other is not None and status_of(lk.doc, other) == lk.done_value()
