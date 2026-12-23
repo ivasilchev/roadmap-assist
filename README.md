@@ -12,7 +12,7 @@ how to give git access on a developer computer, in CI and in a Docker build. Wit
 access, install it from GitHub, and pin a tag:
 
 ```bash
-pip install "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.2.0"
+pip install "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.2.1"
 ```
 
 To add it as a dependency of another project, put the same line in the
@@ -20,7 +20,7 @@ To add it as a dependency of another project, put the same line in the
 
 ```toml
 dependencies = [
-    "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.2.0",
+    "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.2.1",
 ]
 ```
 
@@ -30,7 +30,7 @@ to each GitHub release, and name it in `[tool.uv.sources]`:
 
 ```toml
 [tool.uv.sources]
-roadmap-assist = { path = "vendor/roadmap_assist-0.2.0-py3-none-any.whl" }
+roadmap-assist = { path = "vendor/roadmap_assist-0.2.1-py3-none-any.whl" }
 ```
 
 INSTALL.md, "Install with uv", gives each step. The install gives the `roadmap`
@@ -128,6 +128,12 @@ roadmap fmt                             # rebuild the views after an edit
 
 To change the rules of your roadmap, change its profile tables. The tool takes every
 rule from them.
+
+## Use it with an AI agent
+
+`skills/roadmap/SKILL.md` is a short skill that tells an agent how to read, edit and
+check a roadmap with the `roadmap` command. For Claude Code, copy the `skills/roadmap`
+folder into the `.claude/skills/` folder of your project.
 
 ## Use it from Python
 
