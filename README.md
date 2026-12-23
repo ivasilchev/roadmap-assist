@@ -24,9 +24,17 @@ dependencies = [
 ]
 ```
 
-With uv, `uv add git+https://github.com/ivasilchev/roadmap-assist --tag v0.1.2` does
-the same. The install gives the `roadmap` command and the `roadmap_assist` import
-package.
+uv cannot install the package from git. The repository uses SHA-256 object ids, and uv
+fetches git dependencies with SHA-1 ids only. With uv, install the wheel that is attached
+to each GitHub release, and name it in `[tool.uv.sources]`:
+
+```toml
+[tool.uv.sources]
+roadmap-assist = { path = "vendor/roadmap_assist-0.1.2-py3-none-any.whl" }
+```
+
+INSTALL.md, "Install with uv", gives each step. The install gives the `roadmap`
+command and the `roadmap_assist` import package.
 
 ## Run it
 
@@ -161,4 +169,9 @@ setuptools, so it needs the network. CI runs every test on Python 3.10 to 3.14.
 2. Commit the change, and tag it, for example `git tag v0.2.0`.
 3. Push the commit and the tag: `git push origin main --tags`.
 
-Other projects then change the tag in their dependency line.
+For each `v*` tag, the workflow `.github/workflows/release.yml` runs the tests, builds
+the wheel and attaches it to the GitHub release of the tag. The workflow stops when the
+tag and `__version__` differ. To attach a wheel to an older tag, run the workflow by
+hand, for example `gh workflow run release.yml -f tag=v0.1.2`.
+
+Other projects then change the tag in their dependency line, or download the new wheel.

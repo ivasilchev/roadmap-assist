@@ -3,6 +3,7 @@
 import ast
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -68,6 +69,41 @@ class StandardLibraryOnly(unittest.TestCase):
                     continue
                 for top in tops:
                     self.assertTrue(top in allowed, f"{name}:{node.lineno} imports {top}")
+
+
+class InstallDocs(unittest.TestCase):
+    """README.md and INSTALL.md give install commands that work."""
+
+    def docs(self):
+        return {name: read(os.path.join(TOOL_DIR, name)) for name in ("README.md", "INSTALL.md")}
+
+    def test_no_doc_tells_uv_to_install_from_git(self):
+        # uv cannot fetch a SHA-256 repository. A uv git command may only appear in
+        # backticks inside a sentence that explains that it fails, never in a code block.
+        for name, text in self.docs().items():
+            for block in re.findall(r"```[a-z]*\n(.*?)```", text, re.S):
+                self.assertNotRegex(block, r"uv add git\+", name)
+                self.assertNotRegex(block, r"(?m)^roadmap-assist = \{ git", name)
+
+    def test_the_uv_source_is_the_wheel_of_this_version(self):
+        wheel = f"roadmap_assist-{roadmap_assist.__version__}-py3-none-any.whl"
+        for name, text in self.docs().items():
+            with self.subTest(doc=name):
+                self.assertIn(f'roadmap-assist = {{ path = "vendor/{wheel}" }}', text)
+                for found in re.findall(r"roadmap_assist-[0-9.]+-py3-none-any\.whl", text):
+                    self.assertEqual(found, wheel)
+
+    def test_the_example_tags_are_this_version(self):
+        tag = f"v{roadmap_assist.__version__}"
+        for name, text in self.docs().items():
+            for found in re.findall(r"roadmap-assist@(v[0-9.]+[0-9])", text):
+                self.assertEqual(found, tag, name)
+
+    def test_a_workflow_attaches_the_wheel_to_each_version_tag(self):
+        text = read(os.path.join(TOOL_DIR, ".github", "workflows", "release.yml"))
+        self.assertRegex(text, r'tags: \["v\*"\]')
+        self.assertIn("pip wheel --no-deps -w dist .", text)
+        self.assertIn("gh release upload", text)
 
 
 class SourceShim(unittest.TestCase):
