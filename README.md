@@ -148,6 +148,45 @@ The file ends with a line that names the package version and a hash of the text.
 person changed the text, `--install` does not replace it and exits with 1. Add
 `--force` to replace it. Commit the file, so that each developer gets the same skill.
 
+## Use it with Spec Kit
+
+Spec Kit is a toolkit for spec-driven development with an AI agent. It writes a spec, a
+plan and a task list for one feature, and the agent builds the feature from them. The
+roadmap holds the order and the status of all features. A field of type `change` links
+a record to the Spec Kit folder of its feature.
+
+Spec Kit puts each feature in a folder in `specs/`, for example
+`specs/002-library-export/`. Give that folder to the check with `--changes-dir`:
+
+```bash
+roadmap --file docs/ROADMAP.md --changes-dir specs check
+```
+
+The check then makes sure that each `change` value names a folder in `specs/`. A
+folder name must use only lowercase letters, digits and hyphens. If a name has other
+characters, the check reports it.
+
+`samples/spec-kit.md` is a complete profile for this use. Its Spec field has the
+type `change`, and its statuses follow the steps of Spec Kit: `specified`, `planned`,
+`in progress` and `done`. Copy it, and change the records.
+
+For each feature, do these steps:
+
+1. Run `roadmap next` to get the next record.
+2. Run `/speckit-specify` for that record.
+3. Write the name of the new folder in `specs/` into the Spec field. Set the status to
+   `specified`.
+4. Run the other Spec Kit steps. After each step, set the status that matches it.
+5. When `/speckit-converge` reports `Converged`, set the status to `done` and write
+   the Evidence field.
+6. Run `fmt`, then `check` with `--changes-dir specs`.
+
+Spec Kit keeps finished features in `specs/`. The `archive/` folder rule of the check
+does not apply to it, so a finished feature stays valid.
+
+The agent can update the roadmap at each step. For that, write these steps into the
+Spec Kit constitution of your project or into the roadmap skill.
+
 ## Use it from Python
 
 The names in `roadmap_assist.__all__` are the public API. The other modules are

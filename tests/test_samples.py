@@ -34,6 +34,10 @@ class ValidSamples(unittest.TestCase):
                 code, out, _ = run(["--file", os.path.basename(md), "check"])
                 self.assertEqual((code, out), (0, ""))
 
+    def test_the_spec_kit_sample_names_its_feature_folders(self):
+        code, out, _ = run(["--file", "spec-kit.md", "--changes-dir", "spec-kit/specs", "check"])
+        self.assertEqual((code, out), (0, ""))
+
     def test_expected_json_is_valid_against_the_schema(self):
         schema = _schema()
         for js in sorted(glob.glob(os.path.join(SAMPLES, "*.json"))):

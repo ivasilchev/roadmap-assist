@@ -1,0 +1,288 @@
+{
+  "format": "roadmap/1",
+  "file": "spec-kit.md",
+  "document": {
+    "format": "roadmap/1",
+    "status_field": "Status",
+    "done_value": "done",
+    "skip_values": "`blocked`, `dropped`",
+    "dependency_field": "Depends on"
+  },
+  "profile": {
+    "document": {
+      "Format": "roadmap/1",
+      "Status field": "Status",
+      "Done value": "done",
+      "Skip values": "`blocked`, `dropped`",
+      "Dependency field": "Depends on"
+    },
+    "record_types": [
+      {
+        "prefixes": [
+          "F-"
+        ],
+        "pattern": "F-\\d{3}",
+        "record": "feature",
+        "form": "full",
+        "sections": [
+          "2",
+          "3"
+        ]
+      },
+      {
+        "prefixes": [
+          "F-"
+        ],
+        "pattern": "F-\\d{3}",
+        "record": "later-feature",
+        "form": "compact",
+        "sections": [
+          "4"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "record": "feature",
+        "field": "Status",
+        "line": "short",
+        "type": "enum",
+        "required": "yes",
+        "values": "statuses"
+      },
+      {
+        "record": "feature",
+        "field": "Depends on",
+        "line": "short",
+        "type": "id-list",
+        "required": "yes",
+        "values": null
+      },
+      {
+        "record": "feature",
+        "field": "Spec",
+        "line": "short",
+        "type": "change",
+        "required": "no",
+        "values": null
+      },
+      {
+        "record": "feature",
+        "field": "Outcome",
+        "line": "prose",
+        "type": "text",
+        "required": "yes",
+        "values": null
+      },
+      {
+        "record": "feature",
+        "field": "Evidence",
+        "line": "prose",
+        "type": "text",
+        "required": "if Status = done",
+        "values": null
+      },
+      {
+        "record": "later-feature",
+        "field": "Status",
+        "line": "short",
+        "type": "enum",
+        "required": "no",
+        "values": "statuses"
+      }
+    ],
+    "vocabularies": {
+      "statuses": [
+        {
+          "value": "not started",
+          "meaning": "No spec exists."
+        },
+        {
+          "value": "specified",
+          "meaning": "`/speckit-specify` wrote `spec.md`."
+        },
+        {
+          "value": "planned",
+          "meaning": "`/speckit-plan` and `/speckit-tasks` wrote `plan.md` and `tasks.md`."
+        },
+        {
+          "value": "in progress",
+          "meaning": "`/speckit-implement` is building it."
+        },
+        {
+          "value": "done",
+          "meaning": "`/speckit-converge` reported `Converged`. Carries evidence."
+        },
+        {
+          "value": "blocked",
+          "meaning": "Cannot start."
+        },
+        {
+          "value": "dropped",
+          "meaning": "Decided against."
+        }
+      ]
+    },
+    "sections": [
+      {
+        "section": "2",
+        "default_status": null,
+        "order": "priority"
+      },
+      {
+        "section": "3",
+        "default_status": null,
+        "order": "priority"
+      },
+      {
+        "section": "4",
+        "default_status": "not started",
+        "order": "none"
+      }
+    ],
+    "views": [
+      {
+        "view": "now",
+        "kind": "table",
+        "records": [
+          "feature"
+        ],
+        "section": "2",
+        "columns": [
+          {
+            "header": "Id",
+            "source": "Id"
+          },
+          {
+            "header": "Feature",
+            "source": "Title"
+          },
+          {
+            "header": "Status",
+            "source": "Status"
+          },
+          {
+            "header": "Spec",
+            "source": "Spec"
+          }
+        ],
+        "filter": []
+      },
+      {
+        "view": "next",
+        "kind": "table",
+        "records": [
+          "feature"
+        ],
+        "section": "3",
+        "columns": [
+          {
+            "header": "Id",
+            "source": "Id"
+          },
+          {
+            "header": "Feature",
+            "source": "Title"
+          },
+          {
+            "header": "Status",
+            "source": "Status"
+          },
+          {
+            "header": "Spec",
+            "source": "Spec"
+          }
+        ],
+        "filter": []
+      }
+    ],
+    "declared_tables": [],
+    "held_ids": []
+  },
+  "records": [
+    {
+      "type": "feature",
+      "form": "full",
+      "id": "F-001",
+      "title": "Sign in with a passkey",
+      "section": "2",
+      "subsection": null,
+      "group": null,
+      "position": 1,
+      "line": 78,
+      "fields": {
+        "status": "done",
+        "depends_on": [],
+        "spec": "001-passkey-sign-in",
+        "outcome": "A person signs in without a password.",
+        "evidence": "`/speckit-converge` reported `Converged`. Released in `v1.2`."
+      }
+    },
+    {
+      "type": "feature",
+      "form": "full",
+      "id": "F-002",
+      "title": "Export a library",
+      "section": "2",
+      "subsection": null,
+      "group": null,
+      "position": 2,
+      "line": 88,
+      "fields": {
+        "status": "in progress",
+        "depends_on": [
+          "F-001"
+        ],
+        "spec": "002-library-export",
+        "outcome": "A person downloads everything they saved, as one file."
+      }
+    },
+    {
+      "type": "feature",
+      "form": "full",
+      "id": "F-003",
+      "title": "Share a collection",
+      "section": "3",
+      "subsection": null,
+      "group": null,
+      "position": 1,
+      "line": 107,
+      "fields": {
+        "status": "not started",
+        "depends_on": [
+          "F-002"
+        ],
+        "outcome": "A person sends a link that shows one collection, read-only."
+      }
+    },
+    {
+      "type": "later-feature",
+      "form": "compact",
+      "id": "F-004",
+      "title": "Import from a browser bookmark file.",
+      "section": "4",
+      "subsection": null,
+      "group": null,
+      "position": 1,
+      "line": 119,
+      "fields": {
+        "status": "not started"
+      }
+    },
+    {
+      "type": "later-feature",
+      "form": "compact",
+      "id": "F-005",
+      "title": "Offline reading on a phone.",
+      "section": "4",
+      "subsection": null,
+      "group": null,
+      "position": 2,
+      "line": 120,
+      "fields": {
+        "status": "not started"
+      }
+    }
+  ],
+  "tables": {}
+}
