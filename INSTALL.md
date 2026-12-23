@@ -16,7 +16,7 @@ in the `dependencies` list of its `pyproject.toml`:
 
 ```toml
 dependencies = [
-    "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.2.1",
+    "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.3.0",
 ]
 ```
 
@@ -27,7 +27,7 @@ to SSH on your computer, so the same line works for everyone.
 To install the package without a project, run:
 
 ```bash
-pip install "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.2.1"
+pip install "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.3.0"
 ```
 
 Do not put a token in the URL. pip can write the URL to logs and to the package
@@ -37,7 +37,7 @@ metadata.
 
 uv cannot install the package from git. The repository uses SHA-256 object ids, and uv
 fetches git dependencies with SHA-1 ids only. So
-`uv add git+https://github.com/ivasilchev/roadmap-assist --tag v0.2.1` fails with
+`uv add git+https://github.com/ivasilchev/roadmap-assist --tag v0.3.0` fails with
 `fatal: mismatched algorithms: client sha1; server sha256`. When git makes SHA-256
 repositories by default, it fails with `Object ID must be exactly 40 hex characters`.
 pip does not have this problem, because it uses `git clone`.
@@ -50,14 +50,14 @@ each `v*` tag.
    access to the repository, as "With the GitHub CLI and HTTPS" tells:
 
    ```bash
-   gh release download v0.2.1 --repo ivasilchev/roadmap-assist --pattern '*.whl' --dir vendor
+   gh release download v0.3.0 --repo ivasilchev/roadmap-assist --pattern '*.whl' --dir vendor
    ```
 
-   The wheel is `vendor/roadmap_assist-0.2.1-py3-none-any.whl`.
+   The wheel is `vendor/roadmap_assist-0.3.0-py3-none-any.whl`.
 2. Add the wheel as a dependency:
 
    ```bash
-   uv add vendor/roadmap_assist-0.2.1-py3-none-any.whl
+   uv add vendor/roadmap_assist-0.3.0-py3-none-any.whl
    ```
 
    The command writes these lines to `pyproject.toml`:
@@ -69,7 +69,7 @@ each `v*` tag.
    ]
 
    [tool.uv.sources]
-   roadmap-assist = { path = "vendor/roadmap_assist-0.2.1-py3-none-any.whl" }
+   roadmap-assist = { path = "vendor/roadmap_assist-0.3.0-py3-none-any.whl" }
    ```
 
 3. Commit the wheel with `pyproject.toml` and `uv.lock`. Then CI and Docker builds
@@ -174,7 +174,7 @@ step only.
     && mkdir -p -m 0700 ~/.ssh && ssh-keyscan github.com >> ~/.ssh/known_hosts
    RUN --mount=type=ssh \
        git config --global url."git@github.com:".insteadOf "https://github.com/" \
-    && pip install "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.2.1"
+    && pip install "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.3.0"
    ```
 
 2. Build with your SSH agent:
@@ -192,18 +192,18 @@ A person or a computer without access to the repository can install a wheel file
 1. On a computer with access, build the wheel from the tag:
 
    ```bash
-   git clone --branch v0.2.1 https://github.com/ivasilchev/roadmap-assist
+   git clone --branch v0.3.0 https://github.com/ivasilchev/roadmap-assist
    cd roadmap-assist
    python3 -m pip wheel --no-deps -w dist .
    ```
 
-   The wheel is `dist/roadmap_assist-0.2.1-py3-none-any.whl`.
+   The wheel is `dist/roadmap_assist-0.3.0-py3-none-any.whl`.
 2. Give the file to the other person. The release workflow attaches the same file to
    the GitHub release of the tag.
 3. On the other computer, install the file:
 
    ```bash
-   pip install roadmap_assist-0.2.1-py3-none-any.whl
+   pip install roadmap_assist-0.3.0-py3-none-any.whl
    ```
 
 ## Make sure that the install works
@@ -215,7 +215,7 @@ roadmap --version
 python -c "import roadmap_assist; print(roadmap_assist.__version__)"
 ```
 
-Both print the version, for example `roadmap 0.2.1` and `0.2.1`.
+Both print the version, for example `roadmap 0.3.0` and `0.3.0`.
 
 To give an AI agent the skill for this version, run `roadmap skill --install` in the
 project folder. README.md, "Use it with an AI agent", tells you more.
@@ -224,7 +224,7 @@ project folder. README.md, "Use it with an AI agent", tells you more.
 
 With pip:
 
-1. Change the tag in the dependency line, for example from `@v0.2.1` to `@v0.3.0`.
+1. Change the tag in the dependency line, for example from `@v0.3.0` to `@v0.4.0`.
 2. Run `pip install` with the new line.
 
 With uv:
