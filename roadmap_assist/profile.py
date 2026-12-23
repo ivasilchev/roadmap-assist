@@ -93,9 +93,21 @@ class Profile:
     def id_like(self, token):
         """Return the prefix when the token looks like an id of this profile."""
         for p in sorted(self.prefixes, key=len, reverse=True):
-            if token.startswith(p) and re.fullmatch(r"-?\d+", token[len(p):]):
+            if _fits(p, token):
                 return p
         return None
+
+    def is_id(self, token):
+        """Return True when the token is an id of this profile.
+
+        A record type must have a prefix that the token starts with, followed by
+        digits, and its pattern must match the whole token. Record headings and
+        `id-list` values use the same rule.
+        """
+        for rt in self.record_types:
+            if rt.matches(token) and any(_fits(p, token) for p in rt.prefixes):
+                return True
+        return False
 
     def type_for(self, rid, section, form):
         """Return the record type for an id in a section and form, or None."""
@@ -188,6 +200,11 @@ class Profile:
             ],
             "held_ids": [{"id": rid, "held_for": why} for rid, why, _ in self.held_ids],
         }
+
+
+def _fits(prefix, token):
+    """Return True when the token is the prefix, an optional hyphen and digits."""
+    return token.startswith(prefix) and re.fullmatch(r"-?\d+", token[len(prefix):]) is not None
 
 
 def _required_text(req):

@@ -1,0 +1,124 @@
+{
+  "format": "roadmap/1",
+  "file": "long-prefix.md",
+  "document": {
+    "format": "roadmap/1"
+  },
+  "profile": {
+    "document": {
+      "Format": "roadmap/1"
+    },
+    "record_types": [
+      {
+        "prefixes": [
+          "CORE-"
+        ],
+        "pattern": "CORE-\\d{2}",
+        "record": "item",
+        "form": "full",
+        "sections": [
+          "2"
+        ]
+      },
+      {
+        "prefixes": [
+          "CORE-LEG-"
+        ],
+        "pattern": "CORE-LEG-\\d{2}",
+        "record": "legacy",
+        "form": "full",
+        "sections": [
+          "3"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "record": "item",
+        "field": "Status",
+        "line": "short",
+        "type": "enum",
+        "required": "yes",
+        "values": "statuses"
+      },
+      {
+        "record": "item",
+        "field": "Depends on",
+        "line": "short",
+        "type": "id-list",
+        "required": "yes",
+        "values": null
+      },
+      {
+        "record": "legacy",
+        "field": "Status",
+        "line": "short",
+        "type": "enum",
+        "required": "yes",
+        "values": "statuses"
+      }
+    ],
+    "vocabularies": {
+      "statuses": [
+        {
+          "value": "done",
+          "meaning": "True today."
+        },
+        {
+          "value": "not started",
+          "meaning": "Nothing exists."
+        }
+      ]
+    },
+    "sections": [
+      {
+        "section": "2",
+        "default_status": null,
+        "order": "priority"
+      }
+    ],
+    "views": [],
+    "declared_tables": [],
+    "held_ids": [
+      {
+        "id": "CORE-LEG-07",
+        "held_for": "a legacy part that a person is still writing"
+      }
+    ]
+  },
+  "records": [
+    {
+      "type": "item",
+      "form": "full",
+      "id": "CORE-01",
+      "title": "Replace the legacy scheduler",
+      "section": "2",
+      "subsection": null,
+      "group": null,
+      "position": 1,
+      "line": 49,
+      "fields": {
+        "status": "not started",
+        "depends_on": [
+          "CORE-LEG-05",
+          "CORE-LEG-07"
+        ]
+      }
+    },
+    {
+      "type": "legacy",
+      "form": "full",
+      "id": "CORE-LEG-05",
+      "title": "The old scheduler",
+      "section": "3",
+      "subsection": null,
+      "group": null,
+      "position": 1,
+      "line": 58,
+      "fields": {
+        "status": "done"
+      }
+    }
+  ],
+  "tables": {}
+}

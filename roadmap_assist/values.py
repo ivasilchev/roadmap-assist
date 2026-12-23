@@ -6,7 +6,6 @@ from .text import EMPTY, key, split_list, unquote
 
 _ENUM = re.compile(r"`([^`]+)`")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
-ID = re.compile(r"[A-Z][A-Z0-9]*-?\d+")
 NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
 _NAME = re.compile(rf"`({NAME.pattern})`")
 
@@ -111,7 +110,7 @@ def parse_value(prof, rule, raw):
     if ft == "id-list":
         items = split_list(t)
         for v in items:
-            if not ID.fullmatch(v):
+            if not prof.is_id(v):
                 return items, f"`{v}` in `{rule.name}` is not an id"
         return items, None
     if ft == "date":

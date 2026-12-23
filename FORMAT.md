@@ -106,8 +106,9 @@ The keys of the `document` table:
 | Skip values | Statuses that `next` does not take, separated by commas. |
 | Dependency field | The field that lists dependencies. The default is Depends on. |
 
-In `record-types`, a Prefix is the start of an id, for example `R-` or `B`. A Pattern
-is a regular expression that the whole id must match. Form is `full` or `compact`.
+In `record-types`, a Prefix is the start of an id, for example `R-`, `B` or
+`CORE-LEG-`. A prefix can have more than one part. A Pattern is a regular expression
+that the whole id must match. Form is `full` or `compact`.
 Sections lists the sections where a record of this type can stand. Two rows can share
 a prefix, for example one for full items in sections 6 and 7 and one for compact items
 in section 8.
@@ -155,16 +156,19 @@ section has these columns, and that each row has one cell for each column.
 
 ## Rules that the grammar does not state
 
-1. A level-3 heading is a record only when its first word is an id of the profile: it
-   starts with a prefix, and digits follow. Then the whole id must match the pattern.
+1. A level-3 heading is a record only when its first word looks like an id of the
+   profile: it starts with a prefix, and digits follow. An optional hyphen can stand
+   between the prefix and the digits. Then the whole id must match the pattern of a
+   record type with that prefix.
 2. A bullet `- **<id>** ` is a compact record only in a section that the profile
    allows for compact records. Elsewhere it is prose.
 3. Markers count only at the start of a line, outside records and code fences. A
    marker inside a record is text.
 4. Lines in a code fence are never structure.
 5. Each id occurs once in the file.
-6. Each id in an `id-list` field is a record in the file or an id in the held-ids
-   table.
+6. A value in an `id-list` field is an id by the rule of item 1: it starts with a
+   prefix, digits follow, and the pattern of that prefix matches it. Each id in an
+   `id-list` field is a record in the file or an id in the held-ids table.
 
 ## Grammar rules
 
@@ -189,6 +193,7 @@ section has these columns, and that each row has one cell for each column.
 | `table-row` | A row of a Markdown table. |
 | `prose` | Any other line. |
 | `id` | A record id. |
+| `prefix` | The start of an id. The `record-types` table lists the prefixes. |
 
 ## The next free id
 
@@ -231,7 +236,7 @@ awk '/^### R-135 /{p=1} p{print} p && /^---$/{exit}' docs/ROADMAP.md
 The id and title of every full record:
 
 ```bash
-grep -E '^### [A-Z]+-?[0-9]+ — ' docs/ROADMAP.md
+grep -E '^### [A-Z][A-Z0-9-]*[0-9] — ' docs/ROADMAP.md
 ```
 
 The rows of every view that show a status, for example all items that are not started:

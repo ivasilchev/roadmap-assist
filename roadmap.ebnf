@@ -53,7 +53,8 @@ prose            ::= text EOL
 line-text        ::= text? EOL
 
 /* Tokens */
-id               ::= [A-Z] [A-Z0-9]* '-'? DIGIT+
+id               ::= prefix '-'? DIGIT+
+prefix           ::= [A-Z] [A-Z0-9-]*
 name             ::= [A-Za-z0-9-]+
 title            ::= text
 text             ::= [^#xA]+

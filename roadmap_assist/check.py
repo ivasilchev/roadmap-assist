@@ -5,7 +5,6 @@ import re
 from typing import NamedTuple
 
 from .text import key
-from .values import ID as _ID
 from .values import NAME as _NAME
 from .views import stale_views
 
@@ -53,7 +52,8 @@ def problems(doc, changes_dir=None):
             value = r.values.get(key(f.name))
             if rule.type == "id-list" and isinstance(value, list):
                 for rid in value:
-                    if _ID.fullmatch(rid) and rid not in known:
+                    # A value that is not an id has its problem from values.py.
+                    if prof.is_id(rid) and rid not in known:
                         out.append((f.line, r.id, f"`{rid}` in `{f.name}` is not a record or a held id"))
             if rule.type == "change" and changes_dir and isinstance(value, str) and _NAME.fullmatch(value):
                 if not _change_exists(changes_dir, value):

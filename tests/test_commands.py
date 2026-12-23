@@ -229,6 +229,30 @@ class Format(Temp):
         self.assertEqual(self.tool("check")[:2], (0, ""))
 
 
+class LongPrefix(unittest.TestCase):
+    """An id whose prefix has more than one part, such as CORE-LEG-05."""
+
+    def tool(self, *args):
+        return run(["--file", "long-prefix.md", *args])
+
+    def test_an_id_list_holds_ids_of_a_long_prefix(self):
+        self.assertEqual(self.tool("check")[:2], (0, ""))
+        _, out, _ = self.tool("show", "CORE-01", "--json")
+        self.assertEqual(json.loads(out)["fields"]["depends_on"], ["CORE-LEG-05", "CORE-LEG-07"])
+
+    def test_an_id_list_value_that_does_not_match_the_pattern_is_not_an_id(self):
+        import roadmap_assist as ra
+        text = read(os.path.join(SAMPLES, "long-prefix.md")).replace("CORE-LEG-05, CORE-LEG-07", "CORE-LEG-5")
+        found = ra.check(ra.parse_text(text))
+        self.assertEqual([p.message for p in found], ["`CORE-LEG-5` in `Depends on` is not an id"])
+
+    def test_the_next_free_id_of_a_long_prefix(self):
+        _, out, _ = self.tool("next-id", "CORE-LEG-")
+        self.assertEqual(out.strip(), "CORE-LEG-08")
+        _, out, _ = self.tool("next-id", "CORE-")
+        self.assertEqual(out.strip(), "CORE-02")
+
+
 class ExitCodes(Temp):
     def test_zero_when_there_is_no_problem(self):
         self.assertEqual(self.tool("check")[0], 0)
