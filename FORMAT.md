@@ -19,6 +19,12 @@ start of a line says what the line is. A level-2 heading starts a section, for e
 level-3 heading, for example `### Taken`, names a part of its section and does not
 change the section.
 
+The number of a section is its id, for example `7` or `4.1`. A section without a
+number, for example `## Later`, has its heading text as its id. The profile names
+sections by id, and the Sections column of `record-types` separates ids with commas.
+So the profile cannot name a section whose heading text holds a comma, and the tool
+reads no compact record in it. Give a number to each section that the profile names.
+
 Lines that are not part of a record, a view, a profile table or a fence are prose. The
 tool does not read prose. A `---` line outside a record is prose too, and Markdown
 shows it as a horizontal line.

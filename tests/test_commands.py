@@ -195,6 +195,22 @@ class Format(Temp):
         data = json.loads(out)
         self.assertEqual((data["section"], data["subsection"]), ("5.1", "Notes"))
 
+    def test_a_section_without_a_number_has_its_heading_text_as_its_id(self):
+        self.edit("## 4. Later", "## Later")
+        self.edit("| R- | `R-\\d{3}` | later-item | compact | 4 |", "| R- | `R-\\d{3}` | later-item | compact | Later |")
+        self.edit("| 4 | `not started` | none |", "| Later | `not started` | none |")
+        self.assertEqual(self.tool("check")[:2], (0, ""))
+        _, out, _ = self.tool("show", "R-004", "--json")
+        self.assertEqual(json.loads(out)["section"], "Later")
+
+    def test_a_comma_in_a_section_without_a_number_breaks_the_sections_column(self):
+        # FORMAT.md: give such a section a number.
+        self.edit("## 4. Later", "## Later, maybe")
+        self.edit("| R- | `R-\\d{3}` | later-item | compact | 4 |", "| R- | `R-\\d{3}` | later-item | compact | Later, maybe |")
+        self.edit("| 4 | `not started` | none |", "| Later, maybe | `not started` | none |")
+        # The Sections cell names "Later" and "maybe", so the compact records vanish.
+        self.assertEqual(self.tool("show", "R-004")[0], 1)
+
     def test_two_declared_tables_can_share_a_section(self):
         self.edit("| risks | 7 | Risk, Effect |", "| risks | 7 | Risk, Effect |\n| owners | 7 | Risk, Owner |")
         text = read(self.path).rstrip("\n") + "\n\n| Risk | Owner |\n|---|---|\n| The only maintainer is away | The owner |\n"
