@@ -5,6 +5,7 @@ import re
 import tempfile
 
 from .text import EMPTY, escape_cell, key
+from .values import plain
 
 
 def id_number(prefix, rid):
@@ -40,6 +41,8 @@ def _cell(doc, record, source):
     rule = doc.profile.field_rule(record.type, source)
     if value is None or value == []:
         return EMPTY
+    if rule and rule.type == "id-notes":
+        return "; ".join(f"{v['id']}: {v['note']}" if v["note"] else v["id"] for v in value)
     if isinstance(value, list):
         return ", ".join(value)
     if rule and rule.type == "enum" or (rule is None and source == "Status"):
@@ -60,7 +63,7 @@ def _selected(doc, rule):
         for fname, want in rule.filters:
             got = r.values.get(key(fname))
             if isinstance(got, list):
-                ok = want in got
+                ok = want in plain(got)
             else:
                 ok = got == want
             if not ok:

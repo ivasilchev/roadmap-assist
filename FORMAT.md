@@ -144,10 +144,20 @@ conditions such as `Status = open`, joined by ` and `.
 | `enum` | One value in backticks | `` `in progress` `` |
 | `enum-list` | Values separated by commas | `API, web, infra` |
 | `id-list` | Ids separated by commas, or `—` | `R-007, R-080` |
+| `id-notes` | Entries separated by `; `, or `—`. An entry is `<id>` or `<id>: <text>` | `PLAT-13: SqlAlchemyRepository; PLAT-17: PortContract` |
 | `date` | YYYY-MM-DD | `2026-11-10` |
 | `name` | One kebab-case name in backticks | `` `add-export` `` |
 | `change` | A `name` that must be an open or archived change | `` `add-dev-roadmap-tool` `` |
 | `text` | Any text | `Signing out deletes it.` |
+
+An `id-notes` value names records, as an `id-list` value does, and tells what each
+one gives. After `; `, a new entry starts when the text before the first `:`, or the
+whole part when it has no `:`, is one word that holds a digit. Otherwise the part
+continues the note before it. So a note can hold `; `, as in
+`PLAT-13: reads; writes later; PLAT-17: PortContract`. The check validates each id as
+in an `id-list` field, linked files included. The `next` command, the `--where` filter
+and view filters use the ids. The export gives a list of objects with the keys `id`
+and `note`, and `note` is null for an entry without text.
 
 The check makes sure that a `change` value is a change only when the tool gets the
 folder of changes with `--changes-dir`. An archived change is a folder in
@@ -216,10 +226,11 @@ A file without a `links` table behaves as before, and its export has no `links` 
    marker inside a record is text.
 4. Lines in a code fence are never structure.
 5. Each id occurs once in the file.
-6. A value in an `id-list` field is an id by the rule of item 1: it starts with a
-   prefix, digits follow, and the pattern of that prefix matches it. Each id in an
-   `id-list` field is a record in the file or an id in the held-ids table. An id with
-   a prefix of the `links` table is a record in the linked file instead.
+6. A value in an `id-list` field, and the id of each `id-notes` entry, is an id by the
+   rule of item 1: it starts with a prefix, digits follow, and the pattern of that
+   prefix matches it. Each of these ids is a record in the file or an id in the
+   held-ids table. An id with a prefix of the `links` table is a record in the linked
+   file instead.
 
 ## Grammar rules
 
@@ -321,6 +332,7 @@ A tool can also use the reference tool and read its JSON. The export follows
 This document describes `roadmap/1`. A change that makes an old file invalid, or that
 changes the export of an old file, gets a new version, such as `roadmap/2`.
 
-A new profile table can stay in `roadmap/1` when every old file stays valid and keeps
-its export. The `links` table is such a table. A reader that does not know a table
-reports it as unknown, so update each reader before a file uses a new table.
+A new profile table or value type can stay in `roadmap/1` when every old file stays
+valid and keeps its export. The `links` table and the `id-notes` type are such changes.
+A reader that does not know a table or a type reports it as unknown, so update each
+reader before a file uses one.

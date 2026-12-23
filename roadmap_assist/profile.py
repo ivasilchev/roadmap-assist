@@ -8,7 +8,7 @@ import re
 
 from .text import EMPTY, split_list, unquote
 
-FIELD_TYPES = {"enum", "enum-list", "id-list", "date", "name", "change", "text"}
+FIELD_TYPES = {"enum", "enum-list", "id-list", "id-notes", "date", "name", "change", "text"}
 LINE_KINDS = {"short", "prose"}
 FORMS = {"full", "compact"}
 VIEW_KINDS = {"table"}

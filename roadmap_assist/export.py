@@ -2,6 +2,7 @@
 
 from .links import link_of
 from .text import key
+from .values import ids_of, plain
 
 
 def record_json(r):
@@ -60,7 +61,7 @@ def parse_where(text):
 
 def _matches(value, want):
     if isinstance(value, list):
-        return want in value
+        return want in plain(value)
     return value == want
 
 
@@ -111,7 +112,7 @@ def next_item(doc):
                 continue
             if status_of(doc, r) in skip:
                 continue
-            deps = r.values.get(dep_key) or []
+            deps = ids_of(r.values.get(dep_key))
             if all(_dep_done(doc, by_id, done, d) for d in deps):
                 return r
     return None

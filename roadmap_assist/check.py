@@ -6,6 +6,7 @@ from typing import NamedTuple
 
 from .links import link_of, linked
 from .text import key
+from .values import ids_of
 from .values import NAME as _NAME
 from .views import stale_views
 
@@ -61,8 +62,8 @@ def problems(doc, changes_dir=None):
             if rule is None:
                 continue
             value = r.values.get(key(f.name))
-            if rule.type == "id-list" and isinstance(value, list):
-                for rid in value:
+            if rule.type in ("id-list", "id-notes"):
+                for rid in ids_of(value):
                     # A value that is not an id has its problem from values.py.
                     if prof.is_id(rid):
                         if rid not in known:

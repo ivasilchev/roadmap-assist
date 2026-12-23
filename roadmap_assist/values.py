@@ -7,6 +7,32 @@ from .text import EMPTY, key, split_list, unquote
 _ENUM = re.compile(r"`([^`]+)`")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
+# After "; ", a part starts a new id-notes entry when its head, the text before the
+# first ":" or the whole part, is one word that holds a digit.
+_ENTRY_HEAD = re.compile(r"[^\s:]*\d[^\s:]*")
+
+
+def plain(value):
+    """Return the strings of a list value, for filters: the ids of id-notes entries."""
+    return [v["id"] if isinstance(v, dict) else v for v in value]
+
+
+def ids_of(value):
+    """Return the ids of an id-list or id-notes value; an empty list for anything else."""
+    return plain(value) if isinstance(value, list) else []
+
+
+def split_notes(text):
+    """Split an id-notes value into a list of (id, note or None)."""
+    entries = []
+    for i, part in enumerate(text.split("; ")):
+        head, sep, note = part.partition(":")
+        if i == 0 or _ENTRY_HEAD.fullmatch(head.strip()):
+            entries.append([head.strip(), note.strip() if sep else ""])
+        else:
+            prev = entries[-1]
+            prev[1] = f"{prev[1]}; {part}" if prev[1] else part
+    return [(rid, note.strip() or None) for rid, note in entries]
 _NAME = re.compile(rf"`({NAME.pattern})`")
 
 
@@ -77,7 +103,7 @@ def _resolve_full(doc, r):
         if isinstance(req, tuple):
             cond_rule = prof.field_rule(r.type, req[1])
             actual = r.values.get(key(req[1])) if cond_rule else None
-            needed = actual == req[2] or (isinstance(actual, list) and req[2] in actual)
+            needed = actual == req[2] or (isinstance(actual, list) and req[2] in plain(actual))
         if needed:
             why = "" if req == "yes" else f" when {req[1]} is `{req[2]}`"
             doc.problem(r.line, r.id, f"the required field `{rule.name}` is missing{why}")
@@ -110,6 +136,15 @@ def parse_value(prof, rule, raw):
     if ft == "id-list":
         items = split_list(t)
         for v in items:
+            if not (prof.is_id(v) or prof.link_for(v)):
+                return items, f"`{v}` in `{rule.name}` is not an id"
+        return items, None
+    if ft == "id-notes":
+        if t in ("", EMPTY):
+            return [], None
+        items = [{"id": rid, "note": note} for rid, note in split_notes(t)]
+        for item in items:
+            v = item["id"]
             if not (prof.is_id(v) or prof.link_for(v)):
                 return items, f"`{v}` in `{rule.name}` is not an id"
         return items, None

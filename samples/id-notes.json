@@ -1,0 +1,167 @@
+{
+  "format": "roadmap/1",
+  "file": "id-notes.md",
+  "document": {
+    "format": "roadmap/1"
+  },
+  "profile": {
+    "document": {
+      "Format": "roadmap/1"
+    },
+    "record_types": [
+      {
+        "prefixes": [
+          "APP-"
+        ],
+        "pattern": "APP-\\d{2}",
+        "record": "item",
+        "form": "full",
+        "sections": [
+          "2"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "record": "item",
+        "field": "Status",
+        "line": "short",
+        "type": "enum",
+        "required": "yes",
+        "values": "statuses"
+      },
+      {
+        "record": "item",
+        "field": "Depends on",
+        "line": "prose",
+        "type": "id-notes",
+        "required": "yes",
+        "values": null
+      }
+    ],
+    "vocabularies": {
+      "statuses": [
+        {
+          "value": "done",
+          "meaning": "True today."
+        },
+        {
+          "value": "not started",
+          "meaning": "Nothing exists."
+        }
+      ]
+    },
+    "sections": [
+      {
+        "section": "2",
+        "default_status": null,
+        "order": "priority"
+      }
+    ],
+    "views": [
+      {
+        "view": "work",
+        "kind": "table",
+        "records": [
+          "item"
+        ],
+        "section": "2",
+        "columns": [
+          {
+            "header": "Id",
+            "source": "Id"
+          },
+          {
+            "header": "Item",
+            "source": "Title"
+          },
+          {
+            "header": "Status",
+            "source": "Status"
+          },
+          {
+            "header": "Depends on",
+            "source": "Depends on"
+          }
+        ],
+        "filter": []
+      }
+    ],
+    "declared_tables": [],
+    "held_ids": [],
+    "links": [
+      {
+        "file": "linked-platform.md",
+        "prefixes": [
+          "PLAT-"
+        ]
+      }
+    ]
+  },
+  "records": [
+    {
+      "type": "item",
+      "form": "full",
+      "id": "APP-01",
+      "title": "Save a draft",
+      "section": "2",
+      "subsection": null,
+      "group": null,
+      "position": 1,
+      "line": 61,
+      "fields": {
+        "status": "done",
+        "depends_on": [
+          {
+            "id": "PLAT-13",
+            "note": "SqlAlchemyRepository"
+          }
+        ]
+      }
+    },
+    {
+      "type": "item",
+      "form": "full",
+      "id": "APP-02",
+      "title": "Plug-in export",
+      "section": "2",
+      "subsection": null,
+      "group": null,
+      "position": 2,
+      "line": 68,
+      "fields": {
+        "status": "not started",
+        "depends_on": [
+          {
+            "id": "APP-01",
+            "note": null
+          },
+          {
+            "id": "PLAT-13",
+            "note": "SqlAlchemyRepository. Reads only; writes come later"
+          },
+          {
+            "id": "PLAT-17",
+            "note": "PortContract"
+          }
+        ]
+      }
+    },
+    {
+      "type": "item",
+      "form": "full",
+      "id": "APP-03",
+      "title": "Undo",
+      "section": "2",
+      "subsection": null,
+      "group": null,
+      "position": 3,
+      "line": 76,
+      "fields": {
+        "status": "not started",
+        "depends_on": []
+      }
+    }
+  ],
+  "tables": {}
+}

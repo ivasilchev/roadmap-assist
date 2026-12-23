@@ -352,6 +352,39 @@ class Links(unittest.TestCase):
             shutil.rmtree(d)
 
 
+class IdNotes(unittest.TestCase):
+    """A dependency field of the type id-notes: `<id>: <text>` entries, separated by `; `."""
+
+    def tool(self, *args):
+        return run(["--file", "id-notes.md", *args])
+
+    def test_a_semicolon_inside_a_note_does_not_start_an_entry(self):
+        _, out, _ = self.tool("show", "APP-02", "--json")
+        self.assertEqual(json.loads(out)["fields"]["depends_on"], [
+            {"id": "APP-01", "note": None},
+            {"id": "PLAT-13", "note": "SqlAlchemyRepository. Reads only; writes come later"},
+            {"id": "PLAT-17", "note": "PortContract"},
+        ])
+
+    def test_next_and_filters_use_the_ids(self):
+        # APP-02 waits for PLAT-17, which is `building` in the linked file.
+        _, out, _ = self.tool("next")
+        self.assertEqual(out.split("\t")[0], "APP-03")
+        _, out, _ = self.tool("list", "--where", "Depends on = PLAT-17")
+        self.assertEqual([line.split("\t")[0] for line in out.splitlines()], ["APP-02"])
+
+    def test_the_view_and_the_check(self):
+        self.assertEqual(self.tool("fmt", "--check")[:2], (0, ""))
+        self.assertEqual(self.tool("check")[:2], (0, ""))
+
+    def test_an_id_in_a_linked_file_that_is_not_a_record(self):
+        import roadmap_assist as ra
+        path = os.path.join(SAMPLES, "id-notes.md")
+        text = read(path).replace("PLAT-17: PortContract\n\n---", "PLAT-99: PortContract\n\n---")
+        messages = [p.message for p in ra.check(ra.parse_text(text, path))]
+        self.assertIn("`PLAT-99` in `Depends on` is not a record in the linked file `linked-platform.md`", messages)
+
+
 class ExitCodes(Temp):
     def test_zero_when_there_is_no_problem(self):
         self.assertEqual(self.tool("check")[0], 0)

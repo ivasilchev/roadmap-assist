@@ -62,7 +62,8 @@ install, `python3 roadmap.py` runs the same tool.
 `list` takes the filters `--type`, `--section` and `--status`, and `--where` with a
 field and a value, for example `--where "Kind = ops"`. You can give `--where` more than
 once, and a record must then match each one. For a list field, such as Gate or
-Surfaces, the value must be in the list. The field must be a field of the profile.
+Surfaces, the value must be in the list. For an `id-notes` field, the value must be
+one of its ids. The field must be a field of the profile.
 If it is not, `list` names the fields that exist and exits with 1. `--kind` and `--gate` are
 short forms of `--where "Kind = ..."` and `--where "Gate = ..."`. `list` also takes
 `--json`. `next` goes through the sections whose order means priority, in the order of
