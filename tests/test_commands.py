@@ -253,6 +253,20 @@ class LongPrefix(unittest.TestCase):
         self.assertEqual(out.strip(), "CORE-02")
 
 
+class PipeInACell(unittest.TestCase):
+    def test_an_escaped_pipe_in_a_pattern_is_one_cell(self):
+        import roadmap_assist as ra
+        doc = ra.load(os.path.join(SAMPLES, "pipe-in-pattern.md"))
+        self.assertEqual(doc.profile.record_types[0].pattern_text, r"(API|WEB)-\d{2}")
+        self.assertEqual(ra.check(doc), [])
+
+    def test_a_pipe_that_is_not_escaped_splits_the_row(self):
+        import roadmap_assist as ra
+        text = read(os.path.join(SAMPLES, "pipe-in-pattern.md")).replace(r"(API\|WEB)", "(API|WEB)")
+        found = ra.check(ra.parse_text(text))
+        self.assertIn("form `item` is not `full` or `compact`", [p.message for p in found])
+
+
 class Links(unittest.TestCase):
     """Three linked samples: platform, core and frontends."""
 

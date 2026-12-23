@@ -1,0 +1,95 @@
+{
+  "format": "roadmap/1",
+  "file": "pipe-in-pattern.md",
+  "document": {
+    "format": "roadmap/1"
+  },
+  "profile": {
+    "document": {
+      "Format": "roadmap/1"
+    },
+    "record_types": [
+      {
+        "prefixes": [
+          "API-",
+          "WEB-"
+        ],
+        "pattern": "(API|WEB)-\\d{2}",
+        "record": "item",
+        "form": "full",
+        "sections": [
+          "2"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "record": "item",
+        "field": "Status",
+        "line": "short",
+        "type": "enum",
+        "required": "yes",
+        "values": "statuses"
+      },
+      {
+        "record": "item",
+        "field": "Depends on",
+        "line": "short",
+        "type": "id-list",
+        "required": "yes",
+        "values": null
+      }
+    ],
+    "vocabularies": {
+      "statuses": [
+        {
+          "value": "done",
+          "meaning": "True today."
+        },
+        {
+          "value": "not started",
+          "meaning": "Nothing exists."
+        }
+      ]
+    },
+    "sections": [],
+    "views": [],
+    "declared_tables": [],
+    "held_ids": []
+  },
+  "records": [
+    {
+      "type": "item",
+      "form": "full",
+      "id": "API-01",
+      "title": "An endpoint for exports",
+      "section": "2",
+      "subsection": null,
+      "group": null,
+      "position": 1,
+      "line": 35,
+      "fields": {
+        "status": "done",
+        "depends_on": []
+      }
+    },
+    {
+      "type": "item",
+      "form": "full",
+      "id": "WEB-01",
+      "title": "An export button",
+      "section": "2",
+      "subsection": null,
+      "group": null,
+      "position": 2,
+      "line": 42,
+      "fields": {
+        "status": "not started",
+        "depends_on": [
+          "API-01"
+        ]
+      }
+    }
+  ],
+  "tables": {}
+}

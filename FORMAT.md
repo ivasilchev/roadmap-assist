@@ -85,6 +85,11 @@ The profile is a set of tables. Each one is between `<!-- profile: <name> -->` a
 table is its header. The tool reads the columns by their position, so you can name the
 header cells in the words of your project.
 
+A `|` splits a table row into cells, also inside backticks. To put a `|` in a cell,
+write `\|`, and the tool reads it as `|`. For example, the pattern `(API|WEB)-\d{2}`
+is written `` `(API\|WEB)-\d{2}` `` in the Pattern column. To put `\|` in a cell, such
+as a pattern that matches a literal `|`, write `\\|`.
+
 | Profile table | Columns, in order | What it says |
 |---|---|---|
 | `document` | Key, Value | The format and the keys in the next table. |
