@@ -15,7 +15,7 @@ in the `dependencies` list of its `pyproject.toml`:
 
 ```toml
 dependencies = [
-    "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.1.1",
+    "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.1.2",
 ]
 ```
 
@@ -26,13 +26,13 @@ to SSH on your computer, so the same line works for everyone.
 With uv, this command adds the same line:
 
 ```bash
-uv add git+https://github.com/ivasilchev/roadmap-assist --tag v0.1.1
+uv add git+https://github.com/ivasilchev/roadmap-assist --tag v0.1.2
 ```
 
 To install the package without a project, run:
 
 ```bash
-pip install "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.1.1"
+pip install "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.1.2"
 ```
 
 Do not put a token in the URL. pip and uv can write the URL to logs, to lock files and to
@@ -130,7 +130,7 @@ step only.
     && mkdir -p -m 0700 ~/.ssh && ssh-keyscan github.com >> ~/.ssh/known_hosts
    RUN --mount=type=ssh \
        git config --global url."git@github.com:".insteadOf "https://github.com/" \
-    && pip install "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.1.1"
+    && pip install "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.1.2"
    ```
 
 2. Build with your SSH agent:
@@ -149,17 +149,17 @@ wheel is the built package in one file.
 1. On a computer with access, build the wheel from the tag:
 
    ```bash
-   git clone --branch v0.1.1 https://github.com/ivasilchev/roadmap-assist
+   git clone --branch v0.1.2 https://github.com/ivasilchev/roadmap-assist
    cd roadmap-assist
    python3 -m pip wheel --no-deps -w dist .
    ```
 
-   The wheel is `dist/roadmap_assist-0.1.1-py3-none-any.whl`.
+   The wheel is `dist/roadmap_assist-0.1.2-py3-none-any.whl`.
 2. Give the file to the other person, or attach it to the GitHub release of the tag.
 3. On the other computer, install the file:
 
    ```bash
-   pip install roadmap_assist-0.1.1-py3-none-any.whl
+   pip install roadmap_assist-0.1.2-py3-none-any.whl
    ```
 
 ## Make sure that the install works
@@ -171,11 +171,11 @@ roadmap --version
 python -c "import roadmap_assist; print(roadmap_assist.__version__)"
 ```
 
-Both print the version, for example `roadmap 0.1.1` and `0.1.1`.
+Both print the version, for example `roadmap 0.1.2` and `0.1.2`.
 
 ## Change to a new version
 
-1. Change the tag in the dependency line, for example from `@v0.1.1` to `@v0.2.0`.
+1. Change the tag in the dependency line, for example from `@v0.1.2` to `@v0.2.0`.
 2. Install again. With uv, run `uv lock --upgrade-package roadmap-assist`, then
    `uv sync`. With pip, run `pip install` with the new line.
 

@@ -12,7 +12,7 @@ how to give git access on a developer computer, in CI and in a Docker build. Wit
 access, install it from GitHub, and pin a tag:
 
 ```bash
-pip install "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.1.1"
+pip install "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.1.2"
 ```
 
 To add it as a dependency of another project, put the same line in the
@@ -20,11 +20,11 @@ To add it as a dependency of another project, put the same line in the
 
 ```toml
 dependencies = [
-    "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.1.1",
+    "roadmap-assist @ git+https://github.com/ivasilchev/roadmap-assist@v0.1.2",
 ]
 ```
 
-With uv, `uv add git+https://github.com/ivasilchev/roadmap-assist --tag v0.1.1` does
+With uv, `uv add git+https://github.com/ivasilchev/roadmap-assist --tag v0.1.2` does
 the same. The install gives the `roadmap` command and the `roadmap_assist` import
 package.
 
