@@ -9,6 +9,8 @@ The file is Markdown. Its profile tables (`<!-- profile: ... -->`) set every rul
 
 Give `--file <path>` before the command. The default is `ROADMAP.md`.
 
+This skill ships with the `roadmap-assist` package, and `roadmap --version` names the version of the package. After an upgrade, run `roadmap skill --install` to update this file.
+
 ## Read
 
 Use the command, not a read of the whole file:
@@ -40,6 +42,12 @@ A full record:
 ```
 
 Put a blank line before `---`. A value of `—` means no value or an empty list. Use the field names, order and values of the `fields` and `vocabulary` tables. Enum values go in backticks.
+
+An `id-list` field holds ids separated by commas: `R-001, R-003`. An `id-notes` field holds entries separated by `; `, each an id with an optional note: `PLAT-13: SqlAlchemyRepository; PLAT-17: PortContract`.
+
+## Linked files
+
+A `links` profile table names other roadmap files and their prefixes. An id with one of those prefixes names a record in that file. To read or change that record, run the command with `--file` set to the linked file. `roadmap next` counts a linked dependency as done only when its status in the linked file is the done value of that file. `roadmap next-id` gives ids only for the prefixes of the file itself.
 
 A compact record, only in a section that the profile marks compact:
 

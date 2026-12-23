@@ -385,6 +385,71 @@ class IdNotes(unittest.TestCase):
         self.assertIn("`PLAT-99` in `Depends on` is not a record in the linked file `linked-platform.md`", messages)
 
 
+class Skill(unittest.TestCase):
+    """The agent skill ships in the package, and `roadmap skill --install` writes it."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="roadmap-skill-")
+        self.path = os.path.join(self.dir, ".claude", "skills", "roadmap", "SKILL.md")
+
+    def tearDown(self):
+        shutil.rmtree(self.dir)
+
+    def tool(self, *args):
+        # No roadmap file is in the folder: the command does not need one.
+        return run(["skill", *args], cwd=self.dir)
+
+    def test_print_the_skill(self):
+        code, out, _ = self.tool()
+        self.assertEqual(code, 0)
+        self.assertTrue(out.startswith("---\nname: roadmap\n"))
+        self.assertIn("roadmap skill --install", out)
+
+    def test_install_writes_the_skill_with_a_marker_and_is_then_current(self):
+        code, _, err = self.tool("--install")
+        self.assertEqual(code, 0)
+        self.assertIn("wrote", err)
+        text = read(self.path)
+        self.assertEqual(text[: len(self.tool()[1])], self.tool()[1])
+        self.assertRegex(text, r"<!-- roadmap-assist \S+ sha256:[0-9a-f]{64}; run `roadmap skill --install` to update this file -->\n$")
+        code, _, err = self.tool("--install")
+        self.assertEqual(code, 0)
+        self.assertIn("is current", err)
+
+    def test_an_older_copy_that_no_person_changed_is_updated(self):
+        import hashlib
+        body = "---\nname: roadmap\n---\n\nAn older text.\n"
+        digest = hashlib.sha256(body.encode()).hexdigest()
+        os.makedirs(os.path.dirname(self.path))
+        write(self.path, f"{body}\n<!-- roadmap-assist 0.0.1 sha256:{digest}; run `roadmap skill --install` to update this file -->\n")
+        code, _, err = self.tool("--install")
+        self.assertEqual(code, 0)
+        self.assertIn("updated", err)
+        self.assertNotIn("An older text.", read(self.path))
+
+    def test_a_copy_that_a_person_changed_needs_force(self):
+        self.tool("--install")
+        write(self.path, read(self.path).replace("# roadmap/1 files", "# Our roadmap rules"))
+        code, _, err = self.tool("--install")
+        self.assertEqual(code, 1)
+        self.assertIn("a person changed the file; run with --force to replace it", err)
+        self.assertIn("# Our roadmap rules", read(self.path))
+        self.assertEqual(self.tool("--install", "--force")[0], 0)
+        self.assertNotIn("# Our roadmap rules", read(self.path))
+
+    def test_install_into_another_folder(self):
+        folder = os.path.join(self.dir, "home-skills", "roadmap")
+        self.assertEqual(self.tool("--install", "--dir", folder)[0], 0)
+        self.assertTrue(os.path.exists(os.path.join(folder, "SKILL.md")))
+
+    def test_a_folder_that_cannot_be_written(self):
+        blocker = os.path.join(self.dir, "file")
+        write(blocker, "")
+        code, _, err = self.tool("--install", "--dir", os.path.join(blocker, "roadmap"))
+        self.assertEqual(code, 2)
+        self.assertIn("cannot be written", err)
+
+
 class ExitCodes(Temp):
     def test_zero_when_there_is_no_problem(self):
         self.assertEqual(self.tool("check")[0], 0)

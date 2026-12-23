@@ -58,6 +58,7 @@ install, `python3 roadmap.py` runs the same tool.
 | `export` | Prints the whole file as JSON, as `roadmap_assist/roadmap.schema.json` defines. |
 | `check` | Prints each problem, with its file and line. |
 | `fmt` | Rebuilds the views. With `--check`, writes nothing and names each view that differs. |
+| `skill` | Prints the agent skill. With `--install`, writes it into the project. |
 
 `list` takes the filters `--type`, `--section` and `--status`, and `--where` with a
 field and a value, for example `--where "Kind = ops"`. You can give `--where` more than
@@ -131,9 +132,21 @@ rule from them.
 
 ## Use it with an AI agent
 
-`skills/roadmap/SKILL.md` is a short skill that tells an agent how to read, edit and
-check a roadmap with the `roadmap` command. For Claude Code, copy the `skills/roadmap`
-folder into the `.claude/skills/` folder of your project.
+The package holds a short skill that tells an agent how to read, edit and check a
+roadmap with the `roadmap` command. An install cannot write files into your project,
+so run this command in the project folder after you install or upgrade the package:
+
+```bash
+roadmap skill --install
+```
+
+The command writes `.claude/skills/roadmap/SKILL.md`, where Claude Code finds it. Use
+`--dir` for another folder, for example `--dir ~/.claude/skills/roadmap` for every
+project on your computer. `roadmap skill` without options prints the skill.
+
+The file ends with a line that names the package version and a hash of the text. If a
+person changed the text, `--install` does not replace it and exits with 1. Add
+`--force` to replace it. Commit the file, so that each developer gets the same skill.
 
 ## Use it from Python
 
@@ -150,6 +163,7 @@ for p in ra.check(doc, changes_dir=None):  # a list of Problem
 
 data = ra.to_json(doc)                     # the export, as a dict
 schema = ra.schema()                       # the JSON Schema of that export
+skill = ra.skill()                         # the text of the agent skill
 
 todo = ra.select(doc, status="not started", where=[("Kind", "ops")])
 first = ra.next_item(doc)                  # a Record, or None

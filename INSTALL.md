@@ -217,6 +217,9 @@ python -c "import roadmap_assist; print(roadmap_assist.__version__)"
 
 Both print the version, for example `roadmap 0.2.1` and `0.2.1`.
 
+To give an AI agent the skill for this version, run `roadmap skill --install` in the
+project folder. README.md, "Use it with an AI agent", tells you more.
+
 ## Change to a new version
 
 With pip:
@@ -230,6 +233,9 @@ With uv:
 2. Run `uv add` with the path of the new wheel. It changes the path in
    `[tool.uv.sources]`.
 3. Delete the old wheel from `vendor/`.
+
+After the upgrade, run `roadmap skill --install` again, so that the skill matches the
+new version.
 
 When the version number did not change, pip does not install a git dependency again. If
 you point at a branch instead of a tag, add `--force-reinstall` to get the new code.

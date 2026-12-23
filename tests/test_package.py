@@ -48,6 +48,13 @@ class PublicApi(unittest.TestCase):
         with self.assertRaises(ValueError):
             roadmap_assist.next_id(doc, "NOPE-")
 
+    def test_the_skill_ships_in_the_package(self):
+        text = roadmap_assist.skill()
+        self.assertTrue(text.startswith("---\nname: roadmap\n"))
+        # The skill describes the features of this version.
+        for word in ("id-notes", "links", "next-id", "roadmap skill --install"):
+            self.assertIn(word, text)
+
     def test_the_schema_ships_in_the_package(self):
         schema = roadmap_assist.schema()
         self.assertEqual(schema.get("type"), "object")
@@ -143,6 +150,13 @@ class Install(unittest.TestCase):
                 cwd=work, env=env, capture_output=True, text=True,
             )
             self.assertEqual((proc.returncode, proc.stdout), (0, ""), proc.stderr)
+
+            proc = subprocess.run(
+                [os.path.join(bindir, "roadmap"), "skill", "--install"],
+                cwd=work, env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertTrue(os.path.exists(os.path.join(work, ".claude", "skills", "roadmap", "SKILL.md")))
 
             code = "import roadmap_assist as r; print(r.schema()['type'], r.__version__)"
             proc = subprocess.run([python, "-c", code], cwd=work, env=env, capture_output=True, text=True)

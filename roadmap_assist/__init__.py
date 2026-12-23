@@ -24,6 +24,13 @@ from .views import formatted_text as format_text  # noqa: E402
 from .views import write_atomic  # noqa: E402
 
 
+def skill():
+    """Return the text of the agent skill that ships with the package."""
+    from .agent_skill import text
+
+    return text()
+
+
 def schema():
     """Return the JSON Schema of the export (to_json) as a dict."""
     text = resources.files(__name__).joinpath("roadmap.schema.json").read_text(encoding="utf-8")
@@ -49,6 +56,7 @@ __all__ = [
     "record_json",
     "schema",
     "select",
+    "skill",
     "status_of",
     "to_json",
     "write_atomic",

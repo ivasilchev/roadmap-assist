@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import sys
 
 from . import FORMAT, __version__
@@ -9,6 +10,7 @@ from .check import format_problem, problems
 from .document import load
 from .export import document_json, next_item, parse_where, record_json, select, status_of
 from .mainref import next_id
+from . import agent_skill as skill_mod
 from .views import formatted_text, write_atomic
 
 OK, PROBLEM, CANNOT = 0, 1, 2
@@ -24,6 +26,7 @@ commands:
   export           print the whole file as JSON
   check            report every problem, with its file and line
   fmt              rebuild the views (--check: only report the views that differ)
+  skill            print the agent skill (--install: write it to .claude/skills/roadmap)
 
 exit codes: 0 no problem, 1 a problem or no result, 2 the file cannot be read.
 The format is described in FORMAT.md, in the roadmap-assist repository.
@@ -68,6 +71,12 @@ def _parser():
 
     s = sub.add_parser("fmt", help="rebuild the views")
     s.add_argument("--check", action="store_true", help="report the views that differ, and write nothing")
+
+    s = sub.add_parser("skill", help="print or install the agent skill")
+    s.add_argument("--install", action="store_true", help="write SKILL.md into --dir")
+    s.add_argument("--dir", default=skill_mod.DEFAULT_DIR,
+                   help=f"the folder of the skill (default: {skill_mod.DEFAULT_DIR})")
+    s.add_argument("--force", action="store_true", help="with --install, replace a SKILL.md that a person changed")
     return p
 
 
@@ -85,6 +94,8 @@ def main(argv=None):
     if not args.command:
         _parser().print_help()
         return CANNOT
+    if args.command == "skill":
+        return _skill(args)
     try:
         doc = load(args.file)
     except (OSError, UnicodeDecodeError) as err:
@@ -175,6 +186,25 @@ def main(argv=None):
                 print(f"rebuilt view {name}", file=sys.stderr)
         return OK
     return CANNOT
+
+
+def _skill(args):
+    """The skill command needs no roadmap file."""
+    if not args.install:
+        sys.stdout.write(skill_mod.text())
+        return OK
+    path = os.path.join(args.dir, "SKILL.md")
+    try:
+        result = skill_mod.install(args.dir, __version__, args.force)
+    except (OSError, UnicodeDecodeError) as err:
+        print(f"{path}: the file cannot be written: {err}", file=sys.stderr)
+        return CANNOT
+    if result == "changed":
+        print(f"{path}: a person changed the file; run with --force to replace it", file=sys.stderr)
+        return PROBLEM
+    words = {"written": "wrote", "updated": "updated", "current": "is current:"}
+    print(f"{words[result]} {path} (roadmap-assist {__version__})", file=sys.stderr)
+    return OK
 
 
 if __name__ == "__main__":

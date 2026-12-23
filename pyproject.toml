@@ -27,7 +27,7 @@ roadmap = "roadmap_assist.cli:main"
 packages = ["roadmap_assist"]
 
 [tool.setuptools.package-data]
-roadmap_assist = ["roadmap.schema.json"]
+roadmap_assist = ["roadmap.schema.json", "skill/SKILL.md"]
 
 [tool.setuptools.dynamic]
 version = { attr = "roadmap_assist.__version__" }
