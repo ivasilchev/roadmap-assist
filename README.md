@@ -65,9 +65,10 @@ once, and a record must then match each one. For a list field, such as Gate or
 Surfaces, the value must be in the list. The field must be a field of the profile.
 If it is not, `list` names the fields that exist and exits with 1. `--kind` and `--gate` are
 short forms of `--where "Kind = ..."` and `--where "Gate = ..."`. `list` also takes
-`--json`. `next` takes the first record, in file order, in each section whose order
-means priority. It skips a record whose status is done or one of the skip values of the
-profile. It also skips a record with a dependency that is not done.
+`--json`. `next` goes through the sections whose order means priority, in the order of
+the rows of the `sections` table, not in file order. In each section, it takes the
+first record in file order. It skips a record whose status is done or one of the skip
+values of the profile. It also skips a record with a dependency that is not done.
 
 A roadmap can link other roadmap files with the profile table `links`, as FORMAT.md,
 "Linked files", describes. Then an `id-list` field can name records in those files.

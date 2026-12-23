@@ -94,6 +94,16 @@ class Queries(Temp):
         self.assertEqual(code, 1)
         self.assertIn("no item can be taken now", err)
 
+    def test_next_goes_through_the_sections_in_the_order_of_the_sections_table(self):
+        self.edit("- **Status**: `done`\n- **Gate**: G1", "- **Status**: `in progress`\n- **Gate**: G1")
+        self.edit("- **Depends on**: R-001\n", "- **Depends on**: —\n")
+        _, out, _ = self.tool("next")
+        self.assertEqual(out.split("\t")[0], "R-001")
+        # Section 3 now comes first in the table, and section 2 first in the file.
+        self.edit("| 2 | — | priority |\n| 3 | — | priority |", "| 3 | — | priority |\n| 2 | — | priority |")
+        _, out, _ = self.tool("next")
+        self.assertEqual(out.split("\t")[0], "R-002")
+
     def test_next_id_counts_held_ids(self):
         # R-005 is held, R-006 is used, so the next free id is R-007.
         code, out, err = self.tool("next-id")

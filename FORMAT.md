@@ -119,6 +119,10 @@ Sections lists the sections where a record of this type can stand. Two rows can 
 a prefix, for example one for full items in sections 6 and 7 and one for compact items
 in section 8.
 
+In `sections`, Order is `priority` or `none`. The `next` command goes through the
+sections whose Order is `priority` in the order of the rows of this table, not in file
+order. In each section, it takes records in file order.
+
 In `fields`, Line is `short` or `prose`. Required is `yes`, `no`, or a condition such
 as ``if Status = `done` ``. Values names the vocabulary of an enum field.
 
